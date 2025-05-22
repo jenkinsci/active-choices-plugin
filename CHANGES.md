@@ -34,6 +34,8 @@
   them in the parameter first: the parameter is shared by every user and page of the job, so two builds being
   prepared at the same time could get each other's values. `doUpdate` is removed and `getChoicesForUI` /
   `getChoicesAsStringForUI` now take the values #1068 (thanks @Tomer9000)
+- Fix so that hidden parameters are not shown in the UI, JENKINS-75593 #505 (thanks @asc3ns10n)
+- Fix filtering failure since release 2.8.7, JENKINS-75660 #899 (thanks @asc3ns10n)
 
 ## Version 2.8.11 (2026/10/12)
 
