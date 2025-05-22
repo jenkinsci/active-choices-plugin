@@ -130,20 +130,33 @@ class TestShowSelectedValues {
         project.addProperty(new ParametersDefinitionProperty(choice("on", "r1", true), choice("off", "r2", false)));
 
         try (JenkinsRule.WebClient wc = j.createWebClient()) {
-            // GET on the build page answers 405 while still showing the parameters form.
             wc.setThrowExceptionOnFailingStatusCode(false);
             HtmlPage page = wc.goTo("job/" + project.getName() + "/build?delay=0sec");
 
             DomElement on = page.getElementById("r1");
-            DomElement box = on.querySelector(".ac-selected-values");
-            assertNotNull(box, "the box should be shown when the option is on");
-            assertEquals("2", box.querySelector(".ac-selected-values__count").getTextContent());
-            assertEquals("AlphaGamma", box.querySelector(".ac-selected-values__list").getTextContent());
-            // The box is display only: nothing in it is sent with the build.
-            assertTrue(box.querySelectorAll("input, select, textarea, [name]").isEmpty());
+            DomElement box = on.getFirstByXPath(
+                    ".//*[contains(concat(' ', normalize-space(@class), ' '), ' ac-selected-values ')]"
+            );
 
-            assertNull(page.getElementById("r2").querySelector(".ac-selected-values"),
-                    "the box should not be shown when the option is off");
+            assertNotNull(box, "the box should be shown when the option is on");
+
+            DomElement count = box.getFirstByXPath(
+                    ".//*[contains(concat(' ', normalize-space(@class), ' '), ' ac-selected-values__count ')]"
+            );
+
+            DomElement list = box.getFirstByXPath(
+                    ".//*[contains(concat(' ', normalize-space(@class), ' '), ' ac-selected-values__list ')]"
+            );
+
+            assertEquals("2", count.getTextContent());
+            assertEquals("AlphaGamma", list.getTextContent());
+
+            // The box is display only: nothing in it is sent with the build.
+            assertTrue(box.getByXPath(".//*[@name] | .//input | .//select | .//textarea").isEmpty());
+
+            assertNull(page.getElementById("r2").getFirstByXPath(
+                    ".//*[contains(concat(' ', normalize-space(@class), ' '), ' ac-selected-values ')]"
+            ));
         }
     }
 }
