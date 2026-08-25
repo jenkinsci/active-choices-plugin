@@ -3,6 +3,7 @@
 ## Version 2.8.12 (????/??/??)
 
 - Add an option to list the selected values next to check boxes #1044 (thanks @rahulsjha)
+- Add `required` option to Active Choices Parameter and Active Choices Reactive Parameter (server-side) #1014 (thanks @shaharr-ma)
 - Avoid trailing commas in reactive reference values #1016 (thanks @lusunnv)
 - Bump @babel/core from 7.29.7 to 7.29.17
 - Bump @babel/preset-env from 7.29.7 to 7.29.17

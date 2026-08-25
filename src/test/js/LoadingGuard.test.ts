@@ -128,4 +128,20 @@ describe('LoadingGuard', () => {
         expect(document.querySelector('.ac-loading-status')).toBeNull();
         done();
     });
+
+    test('dispatches the settled event once the last update is done', () => {
+        let settled = 0;
+        let listener = () => settled++;
+        document.addEventListener(LoadingGuard.SETTLED_EVENT, listener);
+        try {
+            let first = guard.begin(param);
+            let second = guard.begin();
+            first();
+            expect(settled).toBe(0);
+            second();
+            expect(settled).toBe(1);
+        } finally {
+            document.removeEventListener(LoadingGuard.SETTLED_EVENT, listener);
+        }
+    });
 });

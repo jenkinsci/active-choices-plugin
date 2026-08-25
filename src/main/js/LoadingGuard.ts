@@ -36,6 +36,9 @@
  */
 export default class LoadingGuard {
 
+    /** Dispatched on the document whenever the guard is idle again and has restored the buttons it disabled. */
+    static readonly SETTLED_EVENT = 'activechoices:settled';
+
     doc: Document;
     pending: number = 0;
     failed: boolean = false;
@@ -144,6 +147,8 @@ export default class LoadingGuard {
                 this.disabledByGuard[i].disabled = false;
             }
             this.disabledByGuard = [];
+            // Lets other scripts that gate the submit buttons (e.g. required parameters) re-apply their state.
+            this.doc.dispatchEvent(new CustomEvent(LoadingGuard.SETTLED_EVENT));
         }
         let text = '';
         if (this.failed) {
