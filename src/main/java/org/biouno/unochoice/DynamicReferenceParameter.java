@@ -125,9 +125,16 @@ public class DynamicReferenceParameter extends AbstractCascadableParameter {
         return Objects.equals(omitValueField, Boolean.TRUE);
     }
 
+    /**
+     * Evaluates the script with the given values of the referenced parameters, storing nothing in this object.
+     *
+     * @param parameters the referenced parameters and their values, as in {@link #getChoicesForUI(String)}
+     * @return the result of the script as a string
+     * @see #getChoicesForUI(String)
+     */
     @JavaScriptMethod
-    public String getChoicesAsStringForUI() {
-        return getChoicesAsString(getParameters());
+    public String getChoicesAsStringForUI(String parameters) {
+        return getChoicesAsString(parseParameters(parameters));
     }
 
     // --- descriptor

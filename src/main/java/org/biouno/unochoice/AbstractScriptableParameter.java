@@ -218,16 +218,6 @@ public abstract class AbstractScriptableParameter extends AbstractUnoChoiceParam
     }
 
     /**
-     * Gets the current parameters, be it before or after other referenced parameters triggered an update. Populates
-     * parameters common to all evaluations, such as jenkinsProject, which is the current Jenkins project.
-     *
-     * @return the current parameters with pre-populated defaults
-     */
-    public Map<Object, Object> getParameters() {
-        return Collections.emptyMap();
-    }
-
-    /**
      * Helper parameters used to render the parameter definition.
      * @return Map with helper parameters
      */
@@ -309,7 +299,7 @@ public abstract class AbstractScriptableParameter extends AbstractUnoChoiceParam
     }
 
     public Map<Object, Object> getChoices() {
-        Map<Object, Object> choices = this.getChoices(getParameters());
+        Map<Object, Object> choices = this.getChoices(Collections.emptyMap());
         visibleItemCount = choices.size();
         return choices;
     }
@@ -344,7 +334,7 @@ public abstract class AbstractScriptableParameter extends AbstractUnoChoiceParam
     }
 
     public String getChoicesAsString() {
-        return getChoicesAsString(getParameters());
+        return getChoicesAsString(Collections.emptyMap());
     }
 
     public String getChoicesAsString(Map<Object, Object> parameters) {
