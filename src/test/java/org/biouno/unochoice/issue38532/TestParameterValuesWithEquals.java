@@ -38,7 +38,6 @@ import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.Issue;
 import org.jvnet.hudson.test.JenkinsRule;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
-import org.kohsuke.stapler.HttpResponses;
 
 /**
  * Test that scripts can access global node properties.
@@ -79,13 +78,9 @@ class TestParameterValuesWithEquals {
                 true);
         // should be a String
         String listValue = listParam.getDefaultParameterValue().getValue().toString();
-        try {
-            listSelectionParam.doUpdate(String.format("%s=%s", listParam.getName(), listValue));
-        } catch (HttpResponses.HttpResponseException response) {
-            // ignore
-        }
         // as this is a formatted hidden HTML...
-        String listSelectionValue = listSelectionParam.getChoicesAsString();
+        String listSelectionValue = listSelectionParam.getChoicesAsStringForUI(
+                String.format("%s=%s", listParam.getName(), listValue));
 
         // by default, the plug-in returns the first element in the list...
         assertEquals("A=1",
