@@ -5,6 +5,7 @@
 - Bump @babel/core from 7.29.7 to 7.29.13
 - Bump @babel/preset-env from 7.29.7 to 7.29.14
 - Bump brace-expansion from 1.1.11 to 1.1.21
+- Bump cross-spawn from 7.0.6 to 7.1.2
 - Bump eslint from 10.11.0 to 10.16.0
 - Bump eslint-config-prettier from 10.1.8 to 10.1.9
 - Bump fast-uri from 3.1.8 to 3.1.9
