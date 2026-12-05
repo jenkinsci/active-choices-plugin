@@ -15,6 +15,7 @@
 - Bump org.seleniumhq.selenium:selenium-java from 4.50.0 to 4.54.0
 - Bump picomatch from 2.3.1 to 2.3.2
 - Bump prettier from 3.9.9 to 3.10.1
+- Bump terser from 5.51.2 to 5.51.4
 - Bump webpack from 5.111.1 to 5.113.0
 - Bump webpack-cli from 7.2.3 to 7.3.1
 
