@@ -14,7 +14,7 @@ check-boxes, radio-buttons or rich HTML UI widgets**.
 
 Active Choices parameters are scripted using Groovy, or (optionally) Scriptler Groovy scripts. These custom scripts
 support the use of the Jenkins Java API, system environment variables, global node properties, and potentially
-external Java and Javascript libraries.
+external Java and JavaScript libraries.
 
 Once the plugin is installed, three new parameter types become available:
 
@@ -24,7 +24,7 @@ Once the plugin is installed, three new parameter types become available:
 
 > **_NOTE:_** The Reactive Reference Parameter allows for parameters to be displayed as
 >formatted HTML. When configuring jobs with this feature, keep in mind how the parameter
-will be rendered and whether it could be a security issue.
+> will be rendered and whether it could be a security issue.
 
 > **_NOTE:_** The plug-in was developed in a way that it relies heavily on the HTML/DOM
 >of the Jenkins UI. We navigate the DOM using JavaScript to create the relationship and
@@ -38,10 +38,10 @@ parameter. Parameter values can be:
 - dynamically generated (using Groovy or a [Scriptler](https://wiki.jenkins-ci.org/display/JENKINS/Scriptler+Plugin)
 script)
 - dynamically updated based on other UI parameters
-- multi-valued (can have more than one value)
+- multivalued (can have more than one value)
 - rendered with a variety of UI controls, including dynamic HTML (see NOTE above on the security risks)
 
-We will introduce the Active Choices based UI controls by briefly describing their behavior and rendering
+We will introduce the Active Choices based UI controls by briefly describing their behaviour and rendering
 characteristics. We will then provide a guide to their configuration.
 
 ## Active Choices Parameter
@@ -60,7 +60,7 @@ or a script from the Scriptler catalog.
 
 ## Active Choices Reactive and Reactive Reference Parameters
 
-Both of these parameters have additional useful behaviors and Reactive Reference has some unique rendering options.
+Both of these parameters have additional useful behaviours and Reactive Reference has some unique rendering options.
 
 ### Behavior
 
@@ -106,9 +106,9 @@ In the example above the value options for the 'Professions' parameter get updat
 In addition, the Reactive Reference parameter 'Gender_Balance' rendered as a picture is also dynamically updated
 when the 'Gender' parameter is updated.
 
-### Behavior and Rendering Summary
+### Behaviour and Rendering Summary
 
-The following table summarizes the behavior and rendering characteristics of the three Active Choices parameter types.
+The following table summarises the behaviour and rendering characteristics of the three Active Choices parameter types.
 
 ![](./docs/images/003.jpg)
 
@@ -175,10 +175,10 @@ select a single 'State' option from a filterable drop-down list.
 #### Making 'Default' selections
 
 It is possible to have some of the options displayed in an Active Choices UI control selected by default when the
-control is initialized.
+control is initialised.
 
 You can **define the default value selections** by adding the suffix; **:selected** to the element you want to be
-the default selection from those returned by the script. In the example below, we will make the State of 'Parana'
+the default selection from those returned by the script. In the example below, we will make the State of 'Paraná'
 the default selection when the parameter UI control is rendered.
 
 ![](./docs/images/006.gif)
@@ -201,8 +201,8 @@ improvements between the Active Choices plugin and the original Dynamic Paramete
 to **select more than one value** for the parameter
 2. The parameter **options value list can be filtered**. If the "**Enable Filters**" option is checked, an extra input
 box will be displayed allowing users to filter the options.
-3. You can define a '**fallback**' behavior if the value generator script raises an exception.
-4. You can define **default value selections**in the dynamically generated value list
+3. You can define a '**fallback**' behaviour if the value generator script raises an exception.
+4. You can define **default value selections** in the dynamically generated value list
 
 ### Active Choices Reactive Parameter: Configuration Options (Example 02)
 
@@ -342,7 +342,7 @@ The complete configuration of the 'WINE_RULE' parameter is shown below.
 
 ### Reactive Reference Groovy script (Example 03)
 
-The groovy script that generates the 'WINE_RULE' **formatted HTML** for each of the choices is shown below.
+The Groovy script that generates the 'WINE_RULE' **formatted HTML** for each of the choices is shown below.
 
 ```groovy
 switch(WINE_MENU) {
@@ -456,7 +456,7 @@ parameters, or custom HTML elements for the Reactive Reference parameter. Note t
 need to define such parameters in the Scriptler interface, or during the job definition.
 
 However, **the main advantage that the Scriptler Plug-in** provides is the creation of a **reusable** **Groovy script
-catalog** that can be used across multiple jobs or even for automation.
+catalogue** that can be used across multiple jobs or even for automation.
 
 To make your Scriptler scripts reusable across multiple projects you should parameterize them and assign script
 parameters using build parameters.
@@ -554,12 +554,12 @@ version:
 - [Stored cross-site scripting vulnerability](https://jenkins.io/security/advisory/2017-10-23/)
 
 Starting with Active Choices v2.0, sandboxed Groovy scripts for Active Choices Reactive Reference Parameter will **no
-longer emit HTML that is considered unsafe**, such as `<script>` tags. This may result in behavior changes on
+longer emit HTML that is considered unsafe**, such as `<script>` tags. This may result in behaviour changes on
 *Build With Parameters* forms, such as missing elements. To resolve this issue, Groovy scripts emitting HTML will need
 to be configured to run outside the script security sandbox, possibly requiring separate administrator approval in
 *In-Process Script Approval*.
 
-Active Choices will load two extra Javascript files, JQuery and `unochoice.js`.
+Active Choices will load two extra JavaScript files, jQuery and `unochoice.js`.
 
 ## Languages Supported
 
@@ -592,6 +592,6 @@ Get in touch if you would like to sponsor the development of the plug-in, or an 
 
 ## Other Resources
 
-- “Dynamic and reactive parameterization in Jenkins pipelines using HTML, Groovy, and Bash” by _Esteban Echavarria Collazos_ - [link](https://medium.com/globant/dynamic-and-reactive-parameterization-in-jenkins-pipelines-using-html-groovy-and-bash-27b031fcd69b)
+- “Dynamic and reactive parametrisation in Jenkins pipelines using HTML, Groovy, and Bash” by _Esteban Echavarria Collazos_ - [link](https://medium.com/globant/dynamic-and-reactive-parameterization-in-jenkins-pipelines-using-html-groovy-and-bash-27b031fcd69b)
 
 Check out a list of articles, tutorials, and publications at the [BioUno website](http://biouno.org/publications.html)
