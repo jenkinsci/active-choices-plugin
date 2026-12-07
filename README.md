@@ -578,20 +578,20 @@ by plug-ins, API or scripts. Please see [this issue](https://issues.jenkins-ci.o
 
 See the [CHANGES.md](https://github.com/jenkinsci/active-choices-plugin/blob/master/CHANGES.md) file.
 
-## Sponsors
-
-For commercial support, please get contact us via [@tupilabs](https://twitter.com/tupilabs).
-
-![](./docs/images/018.png)
-
-For more about where the plug-in came from, check out the [BioUno project](http://biouno.org).
-
-![](./docs/images/019.png)
-
-Get in touch if you would like to sponsor the development of the plug-in, or an open issue in JIRA.
-
 ## Other Resources
 
 - “Dynamic and reactive parametrisation in Jenkins pipelines using HTML, Groovy, and Bash” by _Esteban Echavarria Collazos_ - [link](https://medium.com/globant/dynamic-and-reactive-parameterization-in-jenkins-pipelines-using-html-groovy-and-bash-27b031fcd69b)
 
-Check out a list of articles, tutorials, and publications at the [BioUno website](http://biouno.org/publications.html)
+Check out a list of articles, tutorials, and publications at the [BioUno website](http://biouno.org/publications.html). For more about where the plug-in came from, check out the [BioUno project](http://biouno.org).
+
+![](./docs/images/019.png)
+
+## Sponsors
+
+<p align="center">
+    <a href="https://tupilabs.github.io/">
+        <img src="./docs/logos/tupilabs.png" alt="TupiLabs" width="50%" />
+    </a>
+</p>
+
+For commercial support, please contact us via [@tupilabs](https://bsky.app/profile/tupilabs.com).
