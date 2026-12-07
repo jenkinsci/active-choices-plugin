@@ -8,7 +8,7 @@
 
 ## Overview
 
-The Active Choices plugin is used in parametrized freestyle Jenkins jobs to create **scripted, dynamic and interactive
+The Active Choices plugin is used in parametrised freestyle Jenkins jobs to create **scripted, dynamic and interactive
 job parameters**. Active Choices **parameters** can be **dynamically updated** and can be **rendered as combo-boxes,
 check-boxes, radio-buttons or rich HTML UI widgets**.
 
@@ -49,7 +49,7 @@ characteristics. We will then provide a guide to their configuration.
 ### Behavior
 
 - An Active Choices parameter dynamically generates a list of value options for a build parameter using a Groovy script
-or a script from the Scriptler catalog.
+or a script from the Scriptler catalogue.
 
 ### Rendering
 
@@ -281,7 +281,7 @@ if (States == "Sao Paulo") {
 Whenever the user changes the option of the States parameter, the 'Cities' parameter will get dynamically updated. Note
 how that the **'States'** referenced parameter is in the script binding and can be used directly.
 
-You can use a Reactive parameter type for things like displaying the list of Maven artifacts, given a group ID.
+You can use a Reactive parameter type for things like displaying the list of Maven artefacts, given a group ID.
 
 ### Active Choices Reactive Reference Parameter: Configuration Options
 
@@ -416,9 +416,9 @@ with the following reactive reference configuration:
 ![](./docs/images/015.png)
 
 A 'Formatted Hidden HTML' Choice type is useful when you want to calculate values to use in the build, but these values
-should not be modified by the user(e.g. to compute the deploy URL).
+should not be modified by the user(e.g. to compute the deployment URL).
 
-In both scenarios the groovy script must return an HTML element formatted as follows:
+In both scenarios the Groovy script must return an HTML element formatted as follows:
 
 ```groovy
 return "<input name='value' value='${ReactiveRefParam}' class='setting-input' type='text'>"
@@ -458,7 +458,7 @@ need to define such parameters in the Scriptler interface, or during the job def
 However, **the main advantage that the Scriptler Plug-in** provides is the creation of a **reusable** **Groovy script
 catalogue** that can be used across multiple jobs or even for automation.
 
-To make your Scriptler scripts reusable across multiple projects you should parameterize them and assign script
+To make your Scriptler scripts reusable across multiple projects you should parameterise them and assign script
 parameters using build parameters.
 
 #### Example
@@ -564,7 +564,7 @@ Active Choices will load two extra JavaScript files, jQuery and `unochoice.js`.
 ## Languages Supported
 
 1. English
-2. Portuguese (Brazil)) *Work-In-Progress*
+2. Portuguese (Brazil) *Work-In-Progress*
 3. If you want to include your language, send us a pull request with the `messages.properties` files or get in touch!
 
 ## Known Limitations
