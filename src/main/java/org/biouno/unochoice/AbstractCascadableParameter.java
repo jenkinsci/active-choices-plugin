@@ -157,27 +157,17 @@ public abstract class AbstractCascadableParameter extends AbstractScriptablePara
         return parsed;
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.biouno.unochoice.CascadableParameter#getChoicesForUI()
-     */
-    @Override
-    @JavaScriptMethod
-    public List<Object> getChoicesForUI() {
-        Map<Object, Object> mapResult = getChoices(getParameters());
-        return Arrays.asList(mapResult.values(), mapResult.keySet());
-    }
-
     /**
-     * Evaluates the script with the given values of the referenced parameters. Unlike {@link #doUpdate(String)}
-     * followed by {@link #getChoicesForUI()}, it stores nothing in this object, which is shared by every user
-     * and every page of the job, so updates made at the same time cannot get each other's values.
+     * Evaluates the script with the given values of the referenced parameters. It stores nothing in this object,
+     * which is shared by every user and every page of the job, so updates made at the same time cannot get each
+     * other's values.
      *
      * @param parameters the referenced parameters and their values, as in {@link #doUpdate(String)}
      * @return the values and the keys of the choices
      */
+    @Override
     @JavaScriptMethod
-    public List<Object> getChoicesForUIWith(String parameters) {
+    public List<Object> getChoicesForUI(String parameters) {
         Map<Object, Object> mapResult = getChoices(parseParameters(parameters));
         return Arrays.asList(mapResult.values(), mapResult.keySet());
     }

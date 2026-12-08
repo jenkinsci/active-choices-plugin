@@ -27,6 +27,7 @@ package org.biouno.unochoice;
 import static org.junit.jupiter.api.Assertions.*;
 
 import hudson.model.Descriptor;
+import java.util.Collections;
 import org.biouno.unochoice.model.GroovyScript;
 import org.jenkinsci.plugins.scriptsecurity.sandbox.groovy.SecureGroovyScript;
 import org.jenkinsci.plugins.scriptsecurity.scripts.ScriptApproval;
@@ -84,7 +85,7 @@ class TestDynamicReferenceParameter {
     }
 
     @Test
-    void testChoicesAsStringForUIWithUsesOnlyTheGivenValues() throws Descriptor.FormException {
+    void testChoicesAsStringForUIUsesOnlyTheGivenValues() throws Descriptor.FormException {
         GroovyScript script = new GroovyScript(new SecureGroovyScript(REFERENCING_SCRIPT, Boolean.FALSE, null),
                 new SecureGroovyScript(FALLBACK_SCRIPT, Boolean.FALSE, null));
         DynamicReferenceParameter param = new DynamicReferenceParameter("param000", "description", "some-random-name",
@@ -97,9 +98,9 @@ class TestDynamicReferenceParameter {
             // ignore
         }
 
-        assertEquals("B", param.getChoicesAsStringForUIWith("param001=B"));
+        assertEquals("B", param.getChoicesAsStringForUI("param001=B"));
         // nothing was stored, so the other page still gets its own values
-        assertEquals("A", param.getChoicesAsStringForUI());
+        assertEquals(Collections.singletonMap("param001", "A"), param.getParameters());
     }
 
 }

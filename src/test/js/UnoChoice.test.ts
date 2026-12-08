@@ -56,7 +56,7 @@ function fakeFetch(url: string, init: any): Promise<any> {
     calls.push({id, method, parameters});
     return later(15 + Math.random() * 25).then(() => {
         // Only the call that carries its values is served: what doUpdate stores is shared by every page of the job.
-        if (failing[url] || method !== 'getChoicesForUIWith') {
+        if (failing[url] || method !== 'getChoicesForUI' || JSON.parse(init.body).length !== 1) {
             return {ok: false, status: 500, statusText: 'Server Error', headers: new Map()};
         }
         let refs: { [name: string]: string } = {};
@@ -149,7 +149,7 @@ beforeEach(async () => {
     observer.observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['disabled']});
     for (let [id, name, refs] of [['service', 'Service', ['Environment']], ['version', 'Version', ['Service']]] as [string, string, string[]][]) {
         // The methods Stapler binds for a cascade parameter.
-        let proxy = UnoChoice.makeStaplerProxy2(`/bound/${id}`, 'crumb', ['doUpdate', 'getChoicesForUI', 'getChoicesForUIWith']);
+        let proxy = UnoChoice.makeStaplerProxy2(`/bound/${id}`, 'crumb', ['doUpdate', 'getChoicesForUI']);
         UnoChoice.renderCascadeChoiceParameter(`#${id}`, false, name, id, 0, id, refs, proxy);
     }
 });
@@ -200,7 +200,7 @@ describe('Build button while cascading parameters update (JENKINS-73556)', () =>
 
     test('stays disabled with a reload message when an update fails', async () => {
         await settle();
-        failing['/bound/version/getChoicesForUIWith'] = true;
+        failing['/bound/version/getChoicesForUI'] = true;
         let environment = document.querySelector('select') as HTMLSelectElement;
         environment.value = 'b';
         jQuery(environment).trigger('change');
@@ -253,7 +253,7 @@ describe('The values of the referenced parameters', () => {
         await settle();
         selectEnvironment('b');
         await settle();
-        expect(calls.map(call => call.method).filter(method => method !== 'getChoicesForUIWith')).toEqual([]);
+        expect(calls.map(call => call.method).filter(method => method !== 'getChoicesForUI')).toEqual([]);
         expect(calls.filter(call => call.id === 'service').pop()!.parameters).toBe('Environment=b');
         expect(calls.filter(call => call.id === 'version').pop()!.parameters).toBe('Service=b-svc1');
     });

@@ -122,7 +122,7 @@ class TestCascadeChoiceParameter {
     }
 
     @Test
-    void testChoicesForUIWithUsesOnlyTheGivenValues() throws Descriptor.FormException {
+    void testChoicesForUIUsesOnlyTheGivenValues() throws Descriptor.FormException {
         GroovyScript script = new GroovyScript(new SecureGroovyScript(REFERENCING_SCRIPT, Boolean.FALSE, null),
                 new SecureGroovyScript(FALLBACK_SCRIPT, Boolean.FALSE, null));
         CascadeChoiceParameter param = new CascadeChoiceParameter("param000", "description", "some-random-name", script,
@@ -135,11 +135,10 @@ class TestCascadeChoiceParameter {
             // ignore
         }
 
-        assertEquals("[[B], [B]]", param.getChoicesForUIWith("param001=B").toString());
-        assertEquals("[[C=1], [C=1]]", param.getChoicesForUIWith("param001=C=1").toString());
+        assertEquals("[[B], [B]]", param.getChoicesForUI("param001=B").toString());
+        assertEquals("[[C=1], [C=1]]", param.getChoicesForUI("param001=C=1").toString());
         // nothing was stored, so the other page still gets its own values
         assertEquals(Collections.singletonMap("param001", "A"), param.getParameters());
-        assertEquals("[[A], [A]]", param.getChoicesForUI().toString());
     }
 
 }

@@ -208,7 +208,7 @@ var UnoChoice = UnoChoice || (jQuery3 => {
         // The inner function is called with the response provided by Stapler. Then we update the HTML elements.
         let _self = this; // re-reference this to use within the inner function
         console.log(`[${this.paramName}] - CascadeParameter#update - Calling Java server code to update HTML elements...`);
-        await this.proxy.getChoicesForUIWith(parametersString, t => {
+        await this.proxy.getChoicesForUI(parametersString, t => {
             let data = t.responseObject();
             console.log(`[${this.paramName}] - CascadeParameter#update - Values returned from server: ${data}`);
             let newValues = data[0];
@@ -504,7 +504,7 @@ var UnoChoice = UnoChoice || (jQuery3 => {
         // or maybe call a string to put as value in a INPUT.
         if (parameterElement.tagName === 'OL') { // handle OL's
             console.log(`[${this.paramName}] - DynamicReferenceParameter#update - Calling Java server code to update HTML elements...`);
-            await this.proxy.getChoicesForUIWith(parametersString, t => {
+            await this.proxy.getChoicesForUI(parametersString, t => {
                 jQuery3(parameterElement).empty(); // remove all children elements
                 const data = t.responseObject();
                 console.log(`[${this.paramName}] - DynamicReferenceParameter#update - Values returned from server: ${data}`);
@@ -519,7 +519,7 @@ var UnoChoice = UnoChoice || (jQuery3 => {
         } else if (parameterElement.tagName === 'UL') { // handle OL's
             jQuery3(parameterElement).empty(); // remove all children elements
             console.log(`[${this.paramName}] - DynamicReferenceParameter#update - Calling Java server code to update HTML elements...`);
-            await this.proxy.getChoicesForUIWith(parametersString, t => {
+            await this.proxy.getChoicesForUI(parametersString, t => {
                 const data = t.responseObject();
                 console.log(`[${this.paramName}] - DynamicReferenceParameter#update - Values returned from server: ${data}`);
                 let newValues = data[0];
@@ -531,11 +531,11 @@ var UnoChoice = UnoChoice || (jQuery3 => {
                 }
             });
         } else if (parameterElement.id.indexOf('inputElement_') > -1) { // handle input text boxes
-            await this.proxy.getChoicesAsStringForUIWith(parametersString, t => {
+            await this.proxy.getChoicesAsStringForUI(parametersString, t => {
                 parameterElement.value = JSON.stringify(t.responseObject());
             });
         } else if (parameterElement.id.indexOf('formattedHtml_') > -1) { // handle formatted HTML
-            await this.proxy.getChoicesAsStringForUIWith(parametersString, t => {
+            await this.proxy.getChoicesAsStringForUI(parametersString, t => {
                 parameterElement.innerHTML = t.responseObject();
             });
         }

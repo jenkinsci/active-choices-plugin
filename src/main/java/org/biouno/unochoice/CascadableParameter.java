@@ -48,9 +48,10 @@ public interface CascadableParameter<T> extends ScriptableParameter<T> {
      * Evaluates a script and returns its result as a Map. List values are automatically handled and converted to
      * Maps too.
      *
+     * @param parameters the referenced parameters and their values, joined as in {@link #doUpdate(String)}
      * @return script result as Map
      */
-    List<Object> getChoicesForUI();
+    List<Object> getChoicesForUI(String parameters);
 
     /**
      * Exposed to the UI. Is triggered every time any of the referenced parameters gets updated.
