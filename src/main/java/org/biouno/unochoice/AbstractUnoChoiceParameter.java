@@ -185,7 +185,11 @@ public abstract class AbstractUnoChoiceParameter extends SimpleParameterDefiniti
         }
 
         JSONArray values = JSONArray.fromObject(value);
-        while (values.size() > 1 && "".equals(String.valueOf(values.get(values.size() - 1)))) {
+        while (values.size() > 1) {
+            Object lastValue = values.get(values.size() - 1);
+            if (!"".equals(lastValue)) {
+                break;
+            }
             values.remove(values.size() - 1);
         }
         return values.join(",", true);
