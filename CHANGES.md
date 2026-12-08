@@ -2,13 +2,16 @@
 
 ## Version 2.8.12 (????/??/??)
 
-- Bump @babel/core from 7.29.7 to 7.29.13
-- Bump @babel/preset-env from 7.29.7 to 7.29.14
+- Bump @babel/core from 7.29.7 to 7.29.17
+- Bump @babel/preset-env from 7.29.7 to 7.29.17
+- Bump @babel/preset-flow from 7.29.7 to 7.29.17
+- Bump @babel/preset-typescript from 7.29.7 to 7.29.17
 - Bump brace-expansion from 1.1.11 to 1.1.21
 - Bump cross-spawn from 7.0.6 to 7.1.2
 - Bump eslint from 10.11.0 to 10.16.0
 - Bump eslint-config-prettier from 10.1.8 to 10.1.9
 - Bump fast-uri from 3.1.8 to 3.1.9
+- Bump io.github.bonigarcia:webdrivermanager from 6.4.0 to 6.4.1
 - Bump jquery from 4.0.0 to 4.1.0
 - Bump jsdom from 30.1.1 to 31.0.1
 - Bump org.jenkins-ci.plugins:plugin from 6.2236.v12dd4c483242 to 6.2250.va_d01d559a_209
