@@ -55,7 +55,7 @@ function fakeFetch(url: string, init: any): Promise<any> {
     let parameters = String(JSON.parse(init.body)[0]);
     calls.push({id, method, parameters});
     return later(15 + Math.random() * 25).then(() => {
-        // Only the call that carries its values is served: what doUpdate stores is shared by every page of the job.
+        // Only the call that carries its values is served, as the server no longer stores any.
         if (failing[url] || method !== 'getChoicesForUI' || JSON.parse(init.body).length !== 1) {
             return {ok: false, status: 500, statusText: 'Server Error', headers: new Map()};
         }
@@ -149,7 +149,7 @@ beforeEach(async () => {
     observer.observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['disabled']});
     for (let [id, name, refs] of [['service', 'Service', ['Environment']], ['version', 'Version', ['Service']]] as [string, string, string[]][]) {
         // The methods Stapler binds for a cascade parameter.
-        let proxy = UnoChoice.makeStaplerProxy2(`/bound/${id}`, 'crumb', ['doUpdate', 'getChoicesForUI']);
+        let proxy = UnoChoice.makeStaplerProxy2(`/bound/${id}`, 'crumb', ['getChoicesForUI']);
         UnoChoice.renderCascadeChoiceParameter(`#${id}`, false, name, id, 0, id, refs, proxy);
     }
 });

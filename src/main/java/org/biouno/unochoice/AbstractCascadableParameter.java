@@ -33,7 +33,6 @@ import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 import org.biouno.unochoice.model.Script;
 import org.kohsuke.stapler.bind.JavaScriptMethod;
-import org.kohsuke.stapler.json.JsonHttpResponse;
 
 import hudson.Util;
 
@@ -50,10 +49,11 @@ public abstract class AbstractCascadableParameter extends AbstractScriptablePara
      */
     private static final long serialVersionUID = 3795727126307053346L;
     /**
-     * Map with parameters in the UI.
+     * No longer used: the UI sends the values with each call. Kept so job configurations that saved it still load.
      */
-    // Map is not serializable, but LinkedHashMap is. Ignore static analysis errors
-    protected final Map<Object, Object> parameters = new LinkedHashMap<>();
+    @Deprecated
+    @SuppressWarnings("unused")
+    private transient Map<Object, Object> parameters;
 
     /**
      * Referenced parameters.
@@ -97,28 +97,7 @@ public abstract class AbstractCascadableParameter extends AbstractScriptablePara
         return referencedParameters;
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.biouno.unochoice.AbstractScriptableParameter#getParameters()
-     */
-    @Override
-    public Map<Object, Object> getParameters() {
-        return parameters;
-    }
-
     // --- methods called from the UI
-
-    /*
-     * (non-Javadoc)
-     * @see org.biouno.unochoice.CascadableParameter#doUpdate(java.lang.String)
-     */
-    @Override
-    @JavaScriptMethod
-    public void doUpdate(String parameters) {
-        getParameters().clear();
-        getParameters().putAll(parseParameters(parameters));
-        throw new JsonHttpResponse(null);
-    }
 
     /**
      * Parses the referenced parameters sent by the UI, as {@code name=value} pairs joined by the separator.
@@ -162,7 +141,7 @@ public abstract class AbstractCascadableParameter extends AbstractScriptablePara
      * which is shared by every user and every page of the job, so updates made at the same time cannot get each
      * other's values.
      *
-     * @param parameters the referenced parameters and their values, as in {@link #doUpdate(String)}
+     * @param parameters the referenced parameters and their values, as {@code name=value} pairs joined by the separator
      * @return the values and the keys of the choices
      */
     @Override

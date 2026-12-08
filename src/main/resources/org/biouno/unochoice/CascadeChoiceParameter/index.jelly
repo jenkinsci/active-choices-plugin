@@ -1,6 +1,5 @@
 <?jelly escape-by-default='true' ?>
 <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler">
-  ${it.parameters.clear()}
   <st:include page="/org/biouno/unochoice/common/choiceParameterCommon.jelly"/>
   <j:set var="proxyName" value="cascadeChoiceParameter_${h.generateId()}"/>
   <span class="cascade-choice-parameter-data-holder"

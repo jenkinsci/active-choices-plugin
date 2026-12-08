@@ -17,7 +17,8 @@
   replaces the choices of the latest value while Build is enabled #1068 (thanks @Tomer9000)
 - Send the values of the referenced parameters with the call that evaluates the script, instead of storing
   them in the parameter first: the parameter is shared by every user and page of the job, so two builds being
-  prepared at the same time could get each other's values #1068 (thanks @Tomer9000)
+  prepared at the same time could get each other's values. `doUpdate` is removed and `getChoicesForUI` /
+  `getChoicesAsStringForUI` now take the values #1068 (thanks @Tomer9000)
 
 ## Version 2.8.11 (2026/10/12)
 

@@ -128,7 +128,7 @@ public class DynamicReferenceParameter extends AbstractCascadableParameter {
     /**
      * Evaluates the script with the given values of the referenced parameters, storing nothing in this object.
      *
-     * @param parameters the referenced parameters and their values, as in {@link #doUpdate(String)}
+     * @param parameters the referenced parameters and their values, as in {@link #getChoicesForUI(String)}
      * @return the result of the script as a string
      * @see #getChoicesForUI(String)
      */

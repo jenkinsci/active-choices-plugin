@@ -27,7 +27,6 @@ package org.biouno.unochoice;
 import static org.junit.jupiter.api.Assertions.*;
 
 import hudson.model.Descriptor;
-import java.util.Collections;
 import org.biouno.unochoice.model.GroovyScript;
 import org.jenkinsci.plugins.scriptsecurity.sandbox.groovy.SecureGroovyScript;
 import org.jenkinsci.plugins.scriptsecurity.scripts.ScriptApproval;
@@ -36,7 +35,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.JenkinsRule;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
-import org.kohsuke.stapler.HttpResponses;
 
 @WithJenkins
 class TestDynamicReferenceParameter {
@@ -91,16 +89,9 @@ class TestDynamicReferenceParameter {
         DynamicReferenceParameter param = new DynamicReferenceParameter("param000", "description", "some-random-name",
                 script, CascadeChoiceParameter.ELEMENT_TYPE_FORMATTED_HTML, "param001", true);
 
-        // the values another page of the same job stored in the parameter, which all pages share
-        try {
-            param.doUpdate("param001=A");
-        } catch (HttpResponses.HttpResponseException response) {
-            // ignore
-        }
-
         assertEquals("B", param.getChoicesAsStringForUI("param001=B"));
-        // nothing was stored, so the other page still gets its own values
-        assertEquals(Collections.singletonMap("param001", "A"), param.getParameters());
+        // nothing is stored in the parameter, which every page of the job shares
+        assertTrue(param.getParameters().isEmpty());
     }
 
 }

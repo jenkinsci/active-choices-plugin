@@ -27,11 +27,11 @@ package org.biouno.unochoice;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 import hudson.model.Descriptor;
+import hudson.model.Items;
 import org.biouno.unochoice.model.GroovyScript;
 import org.jenkinsci.plugins.scriptsecurity.sandbox.groovy.SecureGroovyScript;
 import org.jenkinsci.plugins.scriptsecurity.scripts.ScriptApproval;
@@ -40,7 +40,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.JenkinsRule;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
-import org.kohsuke.stapler.HttpResponses;
 
 @WithJenkins
 class TestCascadeChoiceParameter {
@@ -81,25 +80,15 @@ class TestCascadeChoiceParameter {
                 CascadeChoiceParameter.ELEMENT_TYPE_FORMATTED_HIDDEN_HTML, "param001, param002", true, 0);
         assertTrue(param.getParameters().isEmpty());
 
-        try {
-            param.doUpdate("param001=A__LESEP__param002=B__LESEP__param003=");
-        } catch (HttpResponses.HttpResponseException response) {
-            // ignore
-        }
-
         Map<String, String> expected = new LinkedHashMap<>();
         expected.put("param001", "A");
         expected.put("param002", "B");
         expected.put("param003", "");
-        assertEquals(expected, param.getParameters());
+        assertEquals(expected,
+                AbstractCascadableParameter.parseParameters("param001=A__LESEP__param002=B__LESEP__param003="));
 
-        try {
-            param.doUpdate("");
-        } catch (HttpResponses.HttpResponseException response) {
-            // ignore
-        }
         expected.clear();
-        assertEquals(expected, param.getParameters());
+        assertEquals(expected, AbstractCascadableParameter.parseParameters(""));
 
         assertEquals(Arrays.asList("param001", "param002"), Arrays.asList(param.getReferencedParametersAsArray()));
     }
@@ -128,17 +117,25 @@ class TestCascadeChoiceParameter {
         CascadeChoiceParameter param = new CascadeChoiceParameter("param000", "description", "some-random-name", script,
                 CascadeChoiceParameter.PARAMETER_TYPE_SINGLE_SELECT, "param001", true, 0);
 
-        // the values another page of the same job stored in the parameter, which all pages share
-        try {
-            param.doUpdate("param001=A");
-        } catch (HttpResponses.HttpResponseException response) {
-            // ignore
-        }
-
         assertEquals("[[B], [B]]", param.getChoicesForUI("param001=B").toString());
         assertEquals("[[C=1], [C=1]]", param.getChoicesForUI("param001=C=1").toString());
-        // nothing was stored, so the other page still gets its own values
-        assertEquals(Collections.singletonMap("param001", "A"), param.getParameters());
+        // nothing is stored in the parameter, which every page of the job shares
+        assertTrue(param.getParameters().isEmpty());
+    }
+
+    @Test
+    void testConfigurationWithStoredValuesStillLoads() {
+        // job configurations saved by earlier versions contain the values the UI used to store
+        String xml = "<org.biouno.unochoice.CascadeChoiceParameter>"
+                + "<name>param000</name><randomName>some-random-name</randomName>"
+                + "<choiceType>PT_SINGLE_SELECT</choiceType><referencedParameters>param001</referencedParameters>"
+                + "<parameters class=\"linked-hash-map\"><entry><string>param001</string><string>A</string></entry>"
+                + "</parameters></org.biouno.unochoice.CascadeChoiceParameter>";
+        CascadeChoiceParameter param = (CascadeChoiceParameter) Items.XSTREAM2.fromXML(xml);
+
+        assertEquals("param001", param.getReferencedParameters());
+        assertTrue(param.getParameters().isEmpty());
+        assertFalse(Items.XSTREAM2.toXML(param).contains("<parameters"));
     }
 
 }

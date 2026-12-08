@@ -1,6 +1,5 @@
 <?jelly escape-by-default='true' ?>
 <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:f="/lib/form" xmlns:l="/lib/layout">
-  ${it.parameters.clear()}
   <st:adjunct includes="io.jenkins.plugins.jquery3"/>
   <st:include page="/org/biouno/unochoice/stapler/unochoice.jelly"/>
   <j:set var="choiceType" value="${it.choiceType}"/>
