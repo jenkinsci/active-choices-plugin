@@ -105,4 +105,48 @@ class TestAbstractUnoChoiceParameter {
         assertEquals("value", value.getValue().toString());
     }
 
+    @Test
+    void createValueKeepsNonArrayValue() throws Descriptor.FormException {
+        assertEquals("value", submit("value"));
+    }
+
+    @Test
+    void createValueUsesEmptyStringWhenValueIsMissing() throws Descriptor.FormException {
+        assertEquals("", submit(null));
+    }
+
+    @Test
+    void createValueKeepsOneBlankWhenAllValuesAreBlank() throws Descriptor.FormException {
+        assertEquals("", submit(JSONArray.fromObject(new String[] {"", ""})));
+    }
+
+    @Test
+    void createValueKeepsBlankThatIsNotLast() throws Descriptor.FormException {
+        assertEquals(",value", submit(JSONArray.fromObject(new String[] {"", "value"})));
+    }
+
+    private static String submit(Object submittedValue) throws Descriptor.FormException {
+        GroovyScript script = new GroovyScript(new SecureGroovyScript(SCRIPT, Boolean.FALSE, null),
+                new SecureGroovyScript(FALLBACK_SCRIPT, Boolean.FALSE, null));
+        ChoiceParameter param = new ChoiceParameter("name", "description", "some-random-name", script, "choiceType",
+                true, 0);
+
+        JSONObject json = new JSONObject();
+        json.put("name", "name");
+        if (submittedValue != null) {
+            json.put("value", submittedValue);
+        }
+
+        StaplerRequest2 request = Mockito.mock(StaplerRequest2.class);
+        Mockito.when(request.bindJSON(Mockito.eq(StringParameterValue.class), Mockito.any(JSONObject.class)))
+                .thenAnswer(invocation -> {
+                    JSONObject parameterJsonModel = invocation.getArgument(1);
+                    return new StringParameterValue(
+                            parameterJsonModel.getString("name"),
+                            parameterJsonModel.getString("value"));
+                });
+
+        return param.createValue(request, json).getValue().toString();
+    }
+
 }
