@@ -41,11 +41,13 @@ class TestDynamicReferenceParameter {
 
     private static final String SCRIPT = "return ['D', 'C', 'B', 'A']";
     private static final String FALLBACK_SCRIPT = "";
+    private static final String REFERENCING_SCRIPT = "return param001";
 
     @BeforeEach
     void setUp(JenkinsRule j) {
         ScriptApproval.get().preapprove(SCRIPT, GroovyLanguage.get());
         ScriptApproval.get().preapprove(FALLBACK_SCRIPT, GroovyLanguage.get());
+        ScriptApproval.get().preapprove(REFERENCING_SCRIPT, GroovyLanguage.get());
     }
 
     @Test
@@ -78,6 +80,18 @@ class TestDynamicReferenceParameter {
         assertEquals("ET_FORMATTED_HIDDEN_HTML", param.getChoiceType());
         assertEquals("param001, param002", param.getReferencedParameters());
         assertFalse(param.getOmitValueField());
+    }
+
+    @Test
+    void testChoicesAsStringForUIUsesOnlyTheGivenValues() throws Descriptor.FormException {
+        GroovyScript script = new GroovyScript(new SecureGroovyScript(REFERENCING_SCRIPT, Boolean.FALSE, null),
+                new SecureGroovyScript(FALLBACK_SCRIPT, Boolean.FALSE, null));
+        DynamicReferenceParameter param = new DynamicReferenceParameter("param000", "description", "some-random-name",
+                script, CascadeChoiceParameter.ELEMENT_TYPE_FORMATTED_HTML, "param001", true);
+
+        assertEquals("B", param.getChoicesAsStringForUI("param001=B"));
+        // nothing is stored in the parameter, which every page of the job shares
+        assertTrue(param.getParameters().isEmpty());
     }
 
 }

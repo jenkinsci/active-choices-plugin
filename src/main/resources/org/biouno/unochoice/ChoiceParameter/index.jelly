@@ -1,6 +1,5 @@
 <?jelly escape-by-default='true' ?>
 <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler">
-  ${it.parameters.clear()}
   <st:include page="/org/biouno/unochoice/common/choiceParameterCommon.jelly"/>
   <j:if test="${it.filterable}">
       <st:adjunct includes="org.biouno.unochoice.ChoiceParameter.render-choice-parameter"/>

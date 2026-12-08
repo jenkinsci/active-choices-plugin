@@ -33,7 +33,6 @@ import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 import org.biouno.unochoice.model.Script;
 import org.kohsuke.stapler.bind.JavaScriptMethod;
-import org.kohsuke.stapler.json.JsonHttpResponse;
 
 import hudson.Util;
 
@@ -50,10 +49,11 @@ public abstract class AbstractCascadableParameter extends AbstractScriptablePara
      */
     private static final long serialVersionUID = 3795727126307053346L;
     /**
-     * Map with parameters in the UI.
+     * No longer used: the UI sends the values with each call. Kept so job configurations that saved it still load.
      */
-    // Map is not serializable, but LinkedHashMap is. Ignore static analysis errors
-    protected final Map<Object, Object> parameters = new LinkedHashMap<>();
+    @Deprecated
+    @SuppressWarnings("unused")
+    private transient Map<Object, Object> parameters;
 
     /**
      * Referenced parameters.
@@ -97,36 +97,27 @@ public abstract class AbstractCascadableParameter extends AbstractScriptablePara
         return referencedParameters;
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.biouno.unochoice.AbstractScriptableParameter#getParameters()
-     */
-    @Override
-    public Map<Object, Object> getParameters() {
-        return parameters;
-    }
-
     // --- methods called from the UI
 
-    /*
-     * (non-Javadoc)
-     * @see org.biouno.unochoice.CascadableParameter#doUpdate(java.lang.String)
+    /**
+     * Parses the referenced parameters sent by the UI, as {@code name=value} pairs joined by the separator.
+     *
+     * @param parameters the referenced parameters and their values
+     * @return a new map with the name and the value of each referenced parameter
      */
-    @Override
-    @JavaScriptMethod
-    public void doUpdate(String parameters) {
-        getParameters().clear();
+    protected static Map<Object, Object> parseParameters(String parameters) {
+        final Map<Object, Object> parsed = new LinkedHashMap<>();
         final String[] params = parameters.split(SEPARATOR);
         for (String param : params) {
             final String[] nameValue = param.split(EQUALS);
             if (nameValue.length == 1) {
                 final String name = nameValue[0].trim();
                 if (!name.isEmpty())
-                    getParameters().put(name, "");
+                    parsed.put(name, "");
             } else if (nameValue.length == 2) {
                 final String name = nameValue[0];
                 final String value = nameValue[1];
-                getParameters().put(name, value);
+                parsed.put(name, value);
             } else if (nameValue.length > 2) {
                 // TBD: we can eliminate this branch by splitting only on the first EQUALS
                 final String name = nameValue[0];
@@ -139,20 +130,24 @@ public abstract class AbstractCascadableParameter extends AbstractScriptablePara
                     }
                 }
                 final String value = sb.toString();
-                getParameters().put(name, value);
+                parsed.put(name, value);
             }
         }
-        throw new JsonHttpResponse(null);
+        return parsed;
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.biouno.unochoice.CascadableParameter#getChoicesForUI()
+    /**
+     * Evaluates the script with the given values of the referenced parameters. It stores nothing in this object,
+     * which is shared by every user and every page of the job, so updates made at the same time cannot get each
+     * other's values.
+     *
+     * @param parameters the referenced parameters and their values, as {@code name=value} pairs joined by the separator
+     * @return the values and the keys of the choices
      */
     @Override
     @JavaScriptMethod
-    public List<Object> getChoicesForUI() {
-        Map<Object, Object> mapResult = getChoices(getParameters());
+    public List<Object> getChoicesForUI(String parameters) {
+        Map<Object, Object> mapResult = getChoices(parseParameters(parameters));
         return Arrays.asList(mapResult.values(), mapResult.keySet());
     }
 
