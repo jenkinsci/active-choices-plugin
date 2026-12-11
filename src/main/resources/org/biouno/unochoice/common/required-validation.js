@@ -10,7 +10,7 @@
     "use strict";
 
     // Set of paramNames that are currently invalid.
-    var invalidParams = new Set();
+    const invalidParams = new Set();
 
     function getSubmitButton(form) {
         if (!form) return null;
@@ -21,41 +21,48 @@
     }
 
     function setSubmitState(form) {
-        var btn = getSubmitButton(form);
+        const btn = getSubmitButton(form);
         if (!btn) return;
         btn.disabled = invalidParams.size > 0;
     }
 
     function hasSelection(container) {
-        // Check checked checkboxes
-        var checked = container.querySelectorAll('input[name="value"]:checked');
-        if (checked.length > 0) return true;
-        // Check selected options in a select
-        var selects = container.querySelectorAll('select[name="value"]');
-        for (var i = 0; i < selects.length; i++) {
-            if (selects[i].value && selects[i].value.trim() !== "") return true;
+        // Checkboxes use name="value". Radios use name="<param name>" and mirror the
+        // selection into a hidden input, so they are matched by type instead of name.
+        // Disabled inputs are skipped because the browser does not submit them.
+        if (container.querySelector(
+            'input[type="checkbox"][name="value"]:checked:not(:disabled), ' +
+            'input[type="radio"]:checked:not(:disabled)'
+        )) {
+            return true;
+        }
+        // Single and multi select: any selected, enabled option with a non-blank value.
+        for (const select of container.querySelectorAll('select[name="value"]')) {
+            if (Array.from(select.selectedOptions).some((opt) => !opt.disabled && opt.value.trim() !== "")) {
+                return true;
+            }
         }
         return false;
     }
 
     function getOrCreateErrorEl(container, label) {
-        var id = "ac-required-error-" + container.id;
-        var el = document.getElementById(id);
+        const id = `ac-required-error-${container.id}`;
+        let el = document.getElementById(id);
         if (!el) {
             el = document.createElement("div");
             el.id = id;
             el.className = "ac-required-error";
             el.style.cssText = "color:#cc0000;font-size:0.85em;margin-top:4px;display:none;";
-            el.textContent = "\u26a0 \u201c" + label + "\u201d is required \u2014 please select at least one option.";
+            el.textContent = `⚠ “${label}” is required — please select at least one option.`;
             container.parentNode.insertBefore(el, container.nextSibling);
         }
         return el;
     }
 
     function validate(paramName, label, form) {
-        var container = document.getElementById(paramName);
+        const container = document.getElementById(paramName);
         if (!container) return;
-        var errorEl = getOrCreateErrorEl(container, label);
+        const errorEl = getOrCreateErrorEl(container, label);
         if (hasSelection(container)) {
             invalidParams.delete(paramName);
             errorEl.style.display = "none";
@@ -67,31 +74,25 @@
     }
 
     function attachToContainer(paramName, label, form) {
-        var container = document.getElementById(paramName);
+        const container = document.getElementById(paramName);
         if (!container) return;
 
         // Event delegation on the container for interactive changes
-        container.addEventListener("change", function () {
-            validate(paramName, label, form);
-        });
+        container.addEventListener("change", () => validate(paramName, label, form));
 
         // MutationObserver to handle cascade re-renders that replace inner DOM
-        var observer = new MutationObserver(function () {
-            validate(paramName, label, form);
-        });
+        const observer = new MutationObserver(() => validate(paramName, label, form));
         observer.observe(container, { childList: true, subtree: true });
 
         // Initial state
         validate(paramName, label, form);
     }
 
-    document.addEventListener("DOMContentLoaded", function () {
-        document.querySelectorAll(".ac-required-data-holder").forEach(function (holder) {
-            var paramName = holder.dataset.paramName;
-            var label = holder.dataset.paramLabel || paramName;
+    document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll(".ac-required-data-holder").forEach((holder) => {
+            const { paramName, paramLabel } = holder.dataset;
             if (!paramName) return;
-            var form = holder.closest("form");
-            attachToContainer(paramName, label, form);
+            attachToContainer(paramName, paramLabel || paramName, holder.closest("form"));
         });
     });
 }());
