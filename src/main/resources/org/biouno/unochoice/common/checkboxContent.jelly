@@ -57,4 +57,16 @@
   </div>
   <span class="checkbox-content-data-holder" data-item-count="${it.itemCount}" data-max-count="${it.visibleItemCount}" data-random-name="${h.escape(it.randomName)}" />
   <st:adjunct includes="org.biouno.unochoice.common.checkbox-content" />
+  <j:if test="${it.showSelectedValues}">
+    <div class="jenkins-card ac-selected-values" data-random-name="${h.escape(it.randomName)}" data-empty-text="${%None selected}">
+      <div class="jenkins-card__title">
+        <span>${%Selected}</span>
+        <span class="ac-selected-values__count">0</span>
+      </div>
+      <div class="jenkins-card__content">
+        <ul class="ac-selected-values__list"></ul>
+      </div>
+    </div>
+    <st:adjunct includes="org.biouno.unochoice.common.selected-values" />
+  </j:if>
 </j:jelly>

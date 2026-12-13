@@ -29,6 +29,7 @@ import hudson.Extension;
 import org.apache.commons.lang3.StringUtils;
 import org.biouno.unochoice.model.Script;
 import org.kohsuke.stapler.DataBoundConstructor;
+import org.kohsuke.stapler.DataBoundSetter;
 import org.jenkinsci.Symbol;
 
 import java.util.Objects;
@@ -68,6 +69,11 @@ public class CascadeChoiceParameter extends AbstractCascadableParameter {
      * is activated.
      */
     private final Integer filterLength;
+
+    /**
+     * Whether a box listing the selected values is shown next to check boxes. Disabled by default.
+     */
+    private Boolean showSelectedValues;
 
     /**
      * Constructor called from Jelly with parameters.
@@ -155,6 +161,23 @@ public class CascadeChoiceParameter extends AbstractCascadableParameter {
      public Integer getFilterLength() {
          return filterLength == null ? (Integer) 1 : filterLength;
      }
+
+    /**
+     * Whether a box listing the selected values is shown next to check boxes.
+     * @return {@code true} to show the box, {@code false} (default) otherwise
+     */
+    public boolean getShowSelectedValues() {
+        return Objects.equals(showSelectedValues, Boolean.TRUE);
+    }
+
+    /**
+     * Sets whether a box listing the selected values is shown next to check boxes.
+     * @param showSelectedValues whether to show the box
+     */
+    @DataBoundSetter
+    public void setShowSelectedValues(Boolean showSelectedValues) {
+        this.showSelectedValues = showSelectedValues;
+    }
 
     // --- descriptor
 
