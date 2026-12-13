@@ -192,7 +192,7 @@ public class GroovyScript extends AbstractScript {
                 returnValue = resolveTypeAndSanitize(returnValue);
             }
             return returnValue;
-        } catch (Exception re) {
+        } catch (Exception | LinkageError re) {
             if (this.secureFallbackScript != null) {
                 try {
                     LOGGER.log(Level.FINEST, "Fallback to default script...", re);
@@ -202,7 +202,7 @@ public class GroovyScript extends AbstractScript {
                         returnValue = resolveTypeAndSanitize(returnValue);
                     }
                     return returnValue;
-                } catch (Exception e2) {
+                } catch (Exception | LinkageError e2) {
                     LOGGER.log(Level.WARNING, "Error executing fallback script", e2);
                     throw new RuntimeException("Failed to evaluate fallback script: " + e2.getMessage(), e2);
                 }

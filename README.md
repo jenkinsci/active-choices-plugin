@@ -147,7 +147,7 @@ return ['Option 1', 'Option 2', 'Option 3']
 #### The 'Fallback Script'
 
 The 'Fallback Script' configuration option provides alternate parameter value options in case the main Script fails
-either by throwing an Exception, or by not return a `java.util.List`, `Array`, or `java.util.Map`.
+either by throwing an Exception or LinkageError, or by returning a value that is not `java.util.List`, `Array`, or `java.util.Map`.
 
 #### The 'Choice Type'
 
@@ -384,6 +384,21 @@ Your Groovy script binding has access to two additional variables for use:
 
 - `jenkinsProject` -> The Jenkins Project object
 - `jenkinsBuild` -> The Jenkins Build object
+
+#### Using external Groovy libraries
+
+Active Choices evaluates the Groovy scripts using the Groovy runtime provided by the
+target Jenkins installation.
+
+When an external library contains classes compiled from Groovy source, those classes
+need to be compatible with this runtime. If the library was compiled against an
+incompatible Groovy version, script execution may fail with a linkage error such as
+`NoClassDefFoundError` when it references classes that are unavailable in Jenkins'
+runtime.
+
+Before using an external Groovy library, check that it is compatible with the Groovy
+runtime provided by your Jenkins installation. Do not assume that a library compiled
+with a newer Groovy version will work with an older runtime.
 
 ### Passing Reactive Reference Values to the build
 
