@@ -70,3 +70,41 @@
 .ac-loading-status--error {
   color: var(--error-color);
 }
+
+/* Box listing the checked values next to a check box parameter (#1044), built on the jenkins-card component */
+.active-choice:has(> .ac-selected-values) {
+  display: grid;
+  grid-template-columns: auto minmax(12rem, 20rem);
+  justify-content: start;
+  column-gap: 1rem;
+  align-items: start;
+  justify-items: start;
+}
+
+.active-choice:has(> .ac-selected-values) > :not(.ac-selected-values) {
+  grid-column: 1;
+}
+
+.ac-selected-values {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  justify-self: stretch;
+  margin-bottom: 0;
+}
+
+.ac-selected-values .jenkins-card__content {
+  max-height: 205px;
+  overflow-y: auto;
+}
+
+.ac-selected-values__list {
+  margin: 0;
+  padding-left: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.ac-selected-values__empty {
+  list-style: none;
+  margin-left: -1.25rem;
+  color: var(--text-color-secondary);
+}
