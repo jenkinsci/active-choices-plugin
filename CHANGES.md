@@ -9,18 +9,18 @@
 - Bump brace-expansion from 1.1.11 to 1.1.21
 - Bump cross-spawn from 7.0.6 to 7.1.2
 - Bump eslint from 10.11.0 to 10.16.0
-- Bump eslint-config-prettier from 10.1.8 to 10.1.9
+- Bump eslint-config-prettier from 10.1.8 to 10.2.0
 - Bump fast-uri from 3.1.8 to 3.1.9
 - Bump io.github.bonigarcia:webdrivermanager from 6.4.0 to 6.4.1
 - Bump jquery from 4.0.0 to 4.1.0
-- Bump jsdom from 30.1.1 to 31.0.1
+- Bump jsdom from 30.1.1 to 31.2.0
 - Bump org.jenkins-ci.plugins:plugin from 6.2236.v12dd4c483242 to 6.2250.va_d01d559a_209
 - Bump org.seleniumhq.selenium:selenium-java from 4.50.0 to 4.54.0
 - Bump picomatch from 2.3.1 to 2.3.2
-- Bump prettier from 3.9.9 to 3.10.1
+- Bump prettier from 3.9.9 to 3.10.2
 - Bump terser from 5.51.2 to 5.51.4
 - Bump webpack from 5.111.1 to 5.113.0
-- Bump webpack-cli from 7.2.3 to 7.3.1
+- Bump webpack-cli from 7.2.3 to 7.3.3
 
 ## Version 2.8.11 (2026/10/12)
 
