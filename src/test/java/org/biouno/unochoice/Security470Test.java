@@ -53,7 +53,7 @@ class Security470Test {
                     null);
             DynamicReferenceParameter param = new DynamicReferenceParameter("whatever", "description", "some-random-name",
                     script, CascadeChoiceParameter.ELEMENT_TYPE_FORMATTED_HTML, "", true);
-            assertEquals("<img src=\"fail\" /><b>text</b>", param.getChoicesAsStringForUI());
+            assertEquals("<img src=\"fail\" /><b>text</b>", param.getChoicesAsStringForUI(""));
         }
 
         { // test HTML does not get sanitized when run outside the sandbox
@@ -62,11 +62,11 @@ class Security470Test {
                     null);
             DynamicReferenceParameter param = new DynamicReferenceParameter("whatever", "description", "some-random-name",
                     script, CascadeChoiceParameter.ELEMENT_TYPE_FORMATTED_HTML, "", true);
-            assertEquals("{}", param.getChoicesAsStringForUI()); // not yet approved
+            assertEquals("{}", param.getChoicesAsStringForUI("")); // not yet approved
 
             ScriptApproval.get().preapprove(htmlScript, GroovyLanguage.get());
 
-            assertEquals("<img src='fail' onerror='alert(\"foo\");' /><b>text</b>", param.getChoicesAsStringForUI()); // approved
+            assertEquals("<img src='fail' onerror='alert(\"foo\");' /><b>text</b>", param.getChoicesAsStringForUI("")); // approved
         }
     }
 }
