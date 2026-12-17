@@ -244,7 +244,7 @@ public abstract class AbstractScriptableParameter extends AbstractUnoChoiceParam
                 LOGGER.fine(String.format("Attempting project resolution by full name '%s' for parameter '%s'", resolvedProjectFullName, getName()));
             }
             // First try full name if exists
-            project = Jenkins.get().getItemByFullName(resolvedProjectFullName, Project.class);
+            project = Jenkins.get().getItemByFullName(resolvedProjectFullName, Job.class);
             if (project != null) {
                 if (LOGGER.isLoggable(Level.FINE)) {
                     LOGGER.fine(String.format("Resolved project by full name '%s' for parameter '%s'", resolvedProjectFullName, getName()));
@@ -294,7 +294,7 @@ public abstract class AbstractScriptableParameter extends AbstractUnoChoiceParam
         if (project != null) {
             helperParameters.put(JENKINS_PROJECT_VARIABLE_NAME, project);
             Run<?, ?> build = project.getLastBuild();
-            if (build != null && build.getHasArtifacts()) {
+            if (build != null) {
                 helperParameters.put(JENKINS_BUILD_VARIABLE_NAME, build);
             }
         }
