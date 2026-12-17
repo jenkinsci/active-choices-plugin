@@ -51,6 +51,7 @@ import hudson.model.Item;
 import hudson.model.Items;
 import hudson.model.ParameterDefinition;
 import hudson.model.ParametersDefinitionProperty;
+import hudson.model.Job;
 import hudson.model.Project;
 import hudson.security.ACL;
 import hudson.slaves.EnvironmentVariablesNodeProperty;
@@ -193,9 +194,9 @@ public class Utils {
      */
     @Deprecated
     @SuppressWarnings("rawtypes")
-    public static @CheckForNull Project<?, ?> getProjectByName(@NonNull String projectName) {
+    public static @CheckForNull Job<?, ?> getProjectByName(@NonNull String projectName) {
         Authentication auth = Jenkins.getAuthentication2();
-        for (Project p : Items.allItems2(ACL.SYSTEM2, Jenkins.getInstance(), Project.class)) {
+        for (Job<?, ?> p : Items.allItems2(ACL.SYSTEM2, Jenkins.getInstance(), Job.class)) {
             if (p.getName().equals(projectName) && p.getACL().hasPermission2(auth, Item.READ)) {
                 return p;
             }
@@ -212,9 +213,9 @@ public class Utils {
      * @return {@code null} if the current project cannot be found
      */
     @SuppressWarnings("rawtypes")
-    public static @CheckForNull Project findProjectByParameterUUID(@NonNull String parameterUUID) {
+    public static @CheckForNull Job<?, ?> findProjectByParameterUUID(@NonNull String parameterUUID) {
         Authentication auth = Jenkins.getAuthentication2();
-        for (Project p : Items.allItems2(ACL.SYSTEM2, Jenkins.get(), Project.class)) {
+        for (Job<?, ?> p : Items.allItems2(ACL.SYSTEM2, Jenkins.get(), Job.class)) {
             if (isParameterDefinitionOf(parameterUUID, p) && p.getACL().hasPermission2(auth, Item.READ)) {
                 return p;
             }
@@ -231,10 +232,12 @@ public class Utils {
      * @param project the project to search for this parameter definition.
      * @return {@code true} if the project contains this parameter definition.
      */
-    private static boolean isParameterDefinitionOf(@NonNull String parameterUUID, @NonNull Project<?, ?> project) {
+    private static boolean isParameterDefinitionOf(@NonNull String parameterUUID, @NonNull Job<?, ?> project) {
         List<ParameterDefinition> parameterDefinitions = new ArrayList<>(getProjectParameterDefinitions(project));
-        for (List<ParameterDefinition> params : getBuildWrapperParameterDefinitions(project).values()) {
-            parameterDefinitions.addAll(params);
+        if (project instanceof Project) {
+            for (List<ParameterDefinition> params : getBuildWrapperParameterDefinitions((Project<?, ?>) project).values()) {
+                parameterDefinitions.addAll(params);
+            }
         }
         for (ParameterDefinition pd : parameterDefinitions) {
             if (pd instanceof AbstractUnoChoiceParameter) {
@@ -256,7 +259,7 @@ public class Utils {
      * @param project the project for which the parameter definitions should be found
      * @return parameter definitions or an empty list
      */
-    public static @NonNull List<ParameterDefinition> getProjectParameterDefinitions(@NonNull Project<?, ?> project) {
+    public static @NonNull List<ParameterDefinition> getProjectParameterDefinitions(@NonNull Job<?, ?> project) {
         ParametersDefinitionProperty parametersDefinitionProperty = project.getProperty(ParametersDefinitionProperty.class);
         if (parametersDefinitionProperty != null) {
             List<ParameterDefinition> parameterDefinitions = parametersDefinitionProperty.getParameterDefinitions();

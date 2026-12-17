@@ -23,6 +23,7 @@
 - Bump webpack from 5.111.1 to 5.113.0
 - Bump webpack-cli from 7.2.3 to 7.3.3
 - Fail gracefully when additional Groovy library is compiled with incompatible Groovy version #989 (thanks @Prantov)
+- Fix vars jenkinsProject, jenkinsBuild in pipelines #1091 (thanks @litmanovich)
 
 ## Version 2.8.11 (2026/10/12)
 
