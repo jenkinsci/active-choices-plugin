@@ -980,6 +980,228 @@ var UnoChoice = UnoChoice || (jQuery3 => {
         return proxy;
     }
 
+    /**
+     * Finds a &lt;script&gt; element whose {@code src} URL has an exact {@code var} query parameter
+     * matching {@code proxyName}, searching {@code scopeElement}'s enclosing form first and falling
+     * back to {@code document} if no matching script is found in the form.
+     *
+     * @param proxyName {string} Exact Stapler proxy variable name
+     * @param scopeElement {Element=} Optional DOM element used to locate the enclosing form
+     * @param requiredPathMarker {string=} Optional substring required in {@code parsed.pathname}
+     * @return {?{script: HTMLScriptElement, parsed: URL}} Match descriptor, or null if not found
+     */
+    function findStaplerBindScript(proxyName, scopeElement, requiredPathMarker) {
+        if (!proxyName) {
+            return null;
+        }
+        const findInRoot = root => {
+            const selector = requiredPathMarker
+                ? `script[src*="${requiredPathMarker}"]`
+                : 'script[src]';
+            const scripts = root.querySelectorAll(selector);
+            for (let i = 0; i < scripts.length; i++) {
+                const srcAttr = scripts[i].getAttribute('src');
+                if (!srcAttr) {
+                    continue;
+                }
+                try {
+                    const parsed = new URL(srcAttr, window.location.href);
+                    if (parsed.searchParams.get('var') !== proxyName) {
+                        continue;
+                    }
+                    if (requiredPathMarker && parsed.pathname.indexOf(requiredPathMarker) === -1) {
+                        continue;
+                    }
+                    return { script: scripts[i], parsed };
+                } catch (e) {
+                    console.warn('findStaplerBindScript - Failed to parse script URL', e);
+                }
+            }
+            return null;
+        };
+
+        const container = (scopeElement && scopeElement.closest && scopeElement.closest('form')) || document;
+        const match = findInRoot(container);
+        if (match || container === document) {
+            return match;
+        }
+        return findInRoot(document);
+    }
+
+    /**
+     * Resolves a Stapler proxy for the given global variable name without relying on
+     * overriding {@code window.makeStaplerProxy}. Prefers an already-tracked proxy, then
+     * constructs a {@link makeStaplerProxy2} instance from the Stapler &lt;st:bind&gt;
+     * script tag in the DOM, and finally falls back to {@code window[proxyName]}.
+     *
+     * @param proxyName {string} Global proxy variable name
+     * @param scopeElement {Element=} Optional DOM element used to locate the enclosing form
+     * @return {object|null|undefined} Resolved proxy, null for /null bindings, or undefined if not yet available
+     */
+    function resolveStaplerProxy(proxyName, scopeElement) {
+        if (!proxyName) {
+            return undefined;
+        }
+        const existing = window[proxyName];
+        if (existing && existing.loadingGuard) {
+            return existing;
+        }
+        const marker = '/$stapler/bound/script';
+        const match = findStaplerBindScript(proxyName, scopeElement, marker);
+        if (match) {
+            const { parsed } = match;
+            const markerIdx = parsed.pathname.indexOf(marker);
+            const boundUrl = parsed.pathname.slice(markerIdx + marker.length);
+            if (boundUrl === '/null') {
+                return null;
+            }
+            const methodsParam = parsed.searchParams.get('methods') || '';
+            const methods = methodsParam.split(',').map(m => m.trim()).filter(Boolean);
+            const staplerCrumb =
+                (typeof crumb !== 'undefined' && crumb && crumb.value) ||
+                (document.head && document.head.dataset && document.head.dataset.crumbValue) ||
+                '';
+            const proxy = makeStaplerProxy2(boundUrl, staplerCrumb, methods);
+            window[proxyName] = proxy;
+            return proxy;
+        }
+        return existing === null ? undefined : existing;
+    }
+
+    const pendingReactiveHolders = new WeakSet();
+
+    /**
+     * Waits for the Stapler proxy (when needed) and initializes a reactive parameter holder
+     * idempotently across classic page loads and dynamically injected dialog subtrees.
+     *
+     * @param dataHolder {HTMLElement} Parameter metadata holder element
+     * @param logTag {string} Identifier used in diagnostic log messages
+     * @param onReady {function(HTMLElement, Array<string>, object): void} Initialization callback
+     */
+    function initReactiveParameter(dataHolder, logTag, onReady) {
+        if (!dataHolder || dataHolder.dataset.acInitialized === 'true' || dataHolder.dataset.acFailed === 'true') {
+            return;
+        }
+        if (pendingReactiveHolders.has(dataHolder)) {
+            return;
+        }
+        const { name, proxyName } = dataHolder.dataset;
+        const referencedParameters = dataHolder.dataset.referencedParameters;
+        if (referencedParameters === undefined || referencedParameters === null || referencedParameters.length === 0) {
+            dataHolder.dataset.acInitialized = 'true';
+            console.log(`[${name}] - ${logTag} - No parameters referenced!`);
+            return;
+        }
+
+        const finishWithProxy = proxy => {
+            if (proxy === null) {
+                dataHolder.dataset.acInitialized = 'true';
+                console.warn(`[${name}] - ${logTag} - Missing Stapler proxy [${proxyName}] (bound target is null)`);
+                return;
+            }
+            dataHolder.dataset.acInitialized = 'true';
+            const referencedParametersList = referencedParameters.split(',').map(val => val.trim());
+            onReady(dataHolder, referencedParametersList, proxy);
+        };
+
+        const initialProxy = resolveStaplerProxy(proxyName, dataHolder);
+        if (initialProxy !== undefined) {
+            finishWithProxy(initialProxy);
+            return;
+        }
+
+        const RETRY_INTERVAL_MS = 20;
+        const MAX_WAIT_ATTEMPTS = 500;
+        const wasConnectedAtStart = dataHolder.isConnected;
+        let attempts = 0;
+        let timerId = null;
+        let listenedScript = null;
+        let finished = false;
+
+        pendingReactiveHolders.add(dataHolder);
+
+        const cleanup = () => {
+            if (timerId !== null) {
+                clearTimeout(timerId);
+                timerId = null;
+            }
+            if (listenedScript) {
+                listenedScript.removeEventListener('load', onScriptLoad);
+                listenedScript.removeEventListener('error', onScriptError);
+                listenedScript = null;
+            }
+            pendingReactiveHolders.delete(dataHolder);
+        };
+
+        const attachScriptListeners = () => {
+            if (listenedScript || !proxyName) {
+                return;
+            }
+            const match = findStaplerBindScript(proxyName, dataHolder);
+            if (match && match.script) {
+                listenedScript = match.script;
+                listenedScript.addEventListener('load', onScriptLoad);
+                listenedScript.addEventListener('error', onScriptError);
+            }
+        };
+
+        const checkReady = fromTimer => {
+            if (finished) {
+                return;
+            }
+            if (!dataHolder.isConnected && (wasConnectedAtStart || fromTimer)) {
+                finished = true;
+                cleanup();
+                return;
+            }
+            const proxy = resolveStaplerProxy(proxyName, dataHolder);
+            if (proxy !== undefined) {
+                finished = true;
+                cleanup();
+                finishWithProxy(proxy);
+                return;
+            }
+            if (fromTimer) {
+                attempts += 1;
+            }
+            if (attempts >= MAX_WAIT_ATTEMPTS) {
+                finished = true;
+                cleanup();
+                dataHolder.dataset.acFailed = 'true';
+                console.warn(`[${name}] - ${logTag} - Timed out waiting for Stapler proxy [${proxyName}]`);
+                return;
+            }
+            attachScriptListeners();
+            if (timerId !== null) {
+                clearTimeout(timerId);
+            }
+            timerId = setTimeout(() => {
+                timerId = null;
+                checkReady(true);
+            }, RETRY_INTERVAL_MS);
+        };
+
+        const onScriptLoad = () => {
+            checkReady(false);
+        };
+
+        const onScriptError = () => {
+            if (finished) {
+                return;
+            }
+            finished = true;
+            cleanup();
+            dataHolder.dataset.acFailed = 'true';
+            console.warn(`[${name}] - ${logTag} - Failed to load Stapler proxy script for [${proxyName}]`);
+        };
+
+        attachScriptListeners();
+        timerId = setTimeout(() => {
+            timerId = null;
+            checkReady(true);
+        }, RETRY_INTERVAL_MS);
+    }
+
     function renderChoiceParameter(paramName, filterLength) {
         let parentDiv = jQuery3(`#${paramName}`);
         let parameterHtmlElement = parentDiv.find('DIV:not(.ac-ignore)');
@@ -1156,6 +1378,8 @@ var UnoChoice = UnoChoice || (jQuery3 => {
     instance.ReferencedParameter = ReferencedParameter;
     instance.FilterElement = FilterElement;
     instance.makeStaplerProxy2 = makeStaplerProxy2;
+    instance.resolveStaplerProxy = resolveStaplerProxy;
+    instance.initReactiveParameter = initReactiveParameter;
     instance.loadingGuard = loadingGuard;
     instance.cascadeParameters = cascadeParameters;
     instance.renderChoiceParameter = renderChoiceParameter;
