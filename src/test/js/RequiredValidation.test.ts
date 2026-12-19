@@ -25,6 +25,8 @@
 import {afterEach, describe, expect, test} from '@jest/globals';
 import * as fs from 'fs';
 import * as path from 'path';
+// @ts-ignore
+import LoadingGuard from '../../main/js/LoadingGuard.ts';
 
 const SCRIPT = fs.readFileSync(
     path.resolve(__dirname, '../../main/resources/org/biouno/unochoice/common/required-validation.js'),
@@ -111,7 +113,11 @@ afterEach(() => {
         onDomContentLoaded = undefined;
     }
     document.body.innerHTML = '';
+    delete (window as any).UnoChoice;
 });
+
+// MutationObserver callbacks are delivered as microtasks.
+const flushObservers = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('required-validation', () => {
     test('enables Build when multi-select, radio and single select all have values', () => {
@@ -147,5 +153,44 @@ describe('required-validation', () => {
 
     test('accepts a checked, enabled checkbox', () => {
         expect(render(checkbox('pD', [1])).disabled).toBe(false);
+    });
+
+    test('keeps Build disabled when a cascade update empties a required parameter (#1014)', async () => {
+        document.body.innerHTML = `<form>${multiSelect('pA', ['a'])}<div class="jenkins-buttons-row"><button name="Submit" class="jenkins-button--primary">Build</button></div></form>`;
+        const guard = new LoadingGuard(document);
+        (window as any).UnoChoice = {loadingGuard: guard};
+        loadScript();
+        const button = document.querySelector('button[name="Submit"]') as HTMLButtonElement;
+        expect(button.disabled).toBe(false);
+
+        // Mirrors CascadeParameter#update: the guard disables Build, the options are replaced, then it settles.
+        const done = guard.begin(document.getElementById('pA')!);
+        expect(button.disabled).toBe(true);
+        const select = document.querySelector('#pA select') as HTMLSelectElement;
+        while (select.options.length > 0) select.remove(0);
+        ['d', 'e'].forEach((v) => select.add(new Option(v, v)));
+        await flushObservers();
+        done();
+
+        expect(button.disabled).toBe(true);
+        expect(document.getElementById('ac-required-error-pA')!.style.display).toBe('block');
+    });
+
+    test('does not re-enable Build while the loading guard is busy', async () => {
+        document.body.innerHTML = `<form>${multiSelect('pA', [])}<div class="jenkins-buttons-row"><button name="Submit" class="jenkins-button--primary">Build</button></div></form>`;
+        const guard = new LoadingGuard(document);
+        (window as any).UnoChoice = {loadingGuard: guard};
+        loadScript();
+        const button = document.querySelector('button[name="Submit"]') as HTMLButtonElement;
+        expect(button.disabled).toBe(true);
+
+        const done = guard.begin(document.getElementById('pA')!);
+        const option = document.querySelector('#pA option') as HTMLOptionElement;
+        option.selected = true;
+        option.parentElement!.dispatchEvent(new Event('change', {bubbles: true}));
+        expect(button.disabled).toBe(true);
+
+        done();
+        expect(button.disabled).toBe(false);
     });
 });

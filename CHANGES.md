@@ -3,6 +3,8 @@
 ## Version 2.8.12 (????/??/??)
 
 - Add an option to list the selected values next to check boxes #1044 (thanks @rahulsjha)
+- Add `required` option to Active Choices Parameter and Active Choices Reactive Parameter: enforces a non-empty
+  selection server-side (throws `Failure`) and provides browser-side inline error with disabled Build button #1014
 - Avoid trailing commas in reactive reference values #1016 (thanks @lusunnv)
 - Bump @babel/core from 7.29.7 to 7.29.17
 - Bump @babel/preset-env from 7.29.7 to 7.29.17
@@ -49,8 +51,6 @@
 
 ## Version 2.8.10 (2026/08/25)
 
-- Add `required` option to Active Choices Parameter and Active Choices Reactive Parameter: enforces a non-empty
-  selection server-side (throws `Failure`) and provides browser-side inline error with disabled Build button
 - Adapt the build status icon for ci.jenkins.io permissions change (thanks @MarkEWaite)
 - Adapt to release drafter v7 configuration change (thanks @MarkEWaite)
 - Bump @babel/cli from 7.28.6 to 7.29.7

@@ -9,8 +9,13 @@
 (function () {
     "use strict";
 
+    // Must match LoadingGuard.SETTLED_EVENT in src/main/js/LoadingGuard.ts.
+    const SETTLED_EVENT = "activechoices:settled";
+
     // Set of paramNames that are currently invalid.
     const invalidParams = new Set();
+    // Forms that contain at least one required parameter.
+    const forms = new Set();
 
     function getSubmitButton(form) {
         if (!form) return null;
@@ -20,10 +25,21 @@
         );
     }
 
+    // The loading guard keeps Build disabled while cascade parameters update.
+    function isLoading() {
+        const guard = window.UnoChoice && window.UnoChoice.loadingGuard;
+        return Boolean(guard && guard.isBusy());
+    }
+
     function setSubmitState(form) {
         const btn = getSubmitButton(form);
         if (!btn) return;
-        btn.disabled = invalidParams.size > 0;
+        if (invalidParams.size > 0) {
+            btn.disabled = true;
+        } else if (!isLoading()) {
+            // Never re-enable while the loading guard is busy; it restores the button once settled.
+            btn.disabled = false;
+        }
     }
 
     function hasSelection(container) {
@@ -92,7 +108,13 @@
         document.querySelectorAll(".ac-required-data-holder").forEach((holder) => {
             const { paramName, paramLabel } = holder.dataset;
             if (!paramName) return;
-            attachToContainer(paramName, paramLabel || paramName, holder.closest("form"));
+            const form = holder.closest("form");
+            if (form) forms.add(form);
+            attachToContainer(paramName, paramLabel || paramName, form);
         });
     });
+
+    // After a cascade update the loading guard re-enables the buttons it disabled, which would
+    // override this script; re-apply the required state so an emptied parameter keeps Build disabled.
+    document.addEventListener(SETTLED_EVENT, () => forms.forEach(setSubmitState));
 }());
