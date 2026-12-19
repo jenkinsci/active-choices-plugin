@@ -16,6 +16,8 @@
     const invalidParams = new Set();
     // Forms that contain at least one required parameter.
     const forms = new Set();
+    // Only buttons this script disabled are re-enabled, so other scripts' disabled state is kept.
+    const disabledByRequired = new Set();
 
     function getSubmitButton(form) {
         if (!form) return null;
@@ -35,10 +37,14 @@
         const btn = getSubmitButton(form);
         if (!btn) return;
         if (invalidParams.size > 0) {
-            btn.disabled = true;
-        } else if (!isLoading()) {
+            if (!btn.disabled) {
+                btn.disabled = true;
+                disabledByRequired.add(btn);
+            }
+        } else if (disabledByRequired.has(btn) && !isLoading()) {
             // Never re-enable while the loading guard is busy; it restores the button once settled.
             btn.disabled = false;
+            disabledByRequired.delete(btn);
         }
     }
 

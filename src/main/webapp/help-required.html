@@ -2,7 +2,14 @@
     <p>
         When enabled, the build will be rejected if the user submits an empty value for this
         parameter. This enforcement applies at the server side, so it covers the
-        <em>Build with Parameters</em> form, Rebuild, the REST API, and the CLI.
+        <em>Build with Parameters</em> form, Rebuild, and REST API or CLI calls that pass the
+        parameter with an empty value.
+    </p>
+    <p>
+        If a REST API or CLI call omits the parameter, or the build is started by a trigger (for
+        example a timer or an upstream job), Jenkins uses the parameter's default value instead and
+        this check does not apply. Mark at least one choice as <code>:selected</code> if those builds
+        need a value.
     </p>
     <p>
         This option is most useful for <strong>Check Boxes</strong>, <strong>Multi Select</strong>,

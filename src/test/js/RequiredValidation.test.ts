@@ -193,4 +193,18 @@ describe('required-validation', () => {
         done();
         expect(button.disabled).toBe(false);
     });
+
+    test('leaves Build disabled by another script after a cascade update settles', () => {
+        document.body.innerHTML = `<form>${multiSelect('pA', ['a'])}<div class="jenkins-buttons-row"><button name="Submit" class="jenkins-button--primary">Build</button></div></form>`;
+        const guard = new LoadingGuard(document);
+        (window as any).UnoChoice = {loadingGuard: guard};
+        loadScript();
+        const button = document.querySelector('button[name="Submit"]') as HTMLButtonElement;
+        expect(button.disabled).toBe(false);
+
+        button.disabled = true; // e.g. another plugin's validation
+        guard.begin(document.getElementById('pA')!)();
+
+        expect(button.disabled).toBe(true);
+    });
 });
