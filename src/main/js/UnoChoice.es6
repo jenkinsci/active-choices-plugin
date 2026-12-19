@@ -1068,140 +1068,6 @@ var UnoChoice = UnoChoice || (jQuery3 => {
         return existing === null ? undefined : existing;
     }
 
-    const pendingReactiveHolders = new WeakSet();
-
-    /**
-     * Waits for the Stapler proxy (when needed) and initializes a reactive parameter holder
-     * idempotently across classic page loads and dynamically injected dialog subtrees.
-     *
-     * @param dataHolder {HTMLElement} Parameter metadata holder element
-     * @param logTag {string} Identifier used in diagnostic log messages
-     * @param onReady {function(HTMLElement, Array<string>, object): void} Initialization callback
-     */
-    function initReactiveParameter(dataHolder, logTag, onReady) {
-        if (!dataHolder || dataHolder.dataset.acInitialized === 'true' || dataHolder.dataset.acFailed === 'true') {
-            return;
-        }
-        if (pendingReactiveHolders.has(dataHolder)) {
-            return;
-        }
-        const { name, proxyName } = dataHolder.dataset;
-        const referencedParameters = dataHolder.dataset.referencedParameters;
-        if (referencedParameters === undefined || referencedParameters === null || referencedParameters.length === 0) {
-            dataHolder.dataset.acInitialized = 'true';
-            console.log(`[${name}] - ${logTag} - No parameters referenced!`);
-            return;
-        }
-
-        const finishWithProxy = proxy => {
-            if (proxy === null) {
-                dataHolder.dataset.acInitialized = 'true';
-                console.warn(`[${name}] - ${logTag} - Missing Stapler proxy [${proxyName}] (bound target is null)`);
-                return;
-            }
-            dataHolder.dataset.acInitialized = 'true';
-            const referencedParametersList = referencedParameters.split(',').map(val => val.trim());
-            onReady(dataHolder, referencedParametersList, proxy);
-        };
-
-        const initialProxy = resolveStaplerProxy(proxyName, dataHolder);
-        if (initialProxy !== undefined) {
-            finishWithProxy(initialProxy);
-            return;
-        }
-
-        const RETRY_INTERVAL_MS = 20;
-        const MAX_WAIT_ATTEMPTS = 500;
-        const wasConnectedAtStart = dataHolder.isConnected;
-        let attempts = 0;
-        let timerId = null;
-        let listenedScript = null;
-        let finished = false;
-
-        pendingReactiveHolders.add(dataHolder);
-
-        const cleanup = () => {
-            if (timerId !== null) {
-                clearTimeout(timerId);
-                timerId = null;
-            }
-            if (listenedScript) {
-                listenedScript.removeEventListener('load', onScriptLoad);
-                listenedScript.removeEventListener('error', onScriptError);
-                listenedScript = null;
-            }
-            pendingReactiveHolders.delete(dataHolder);
-        };
-
-        const attachScriptListeners = () => {
-            if (listenedScript || !proxyName) {
-                return;
-            }
-            const match = findStaplerBindScript(proxyName, dataHolder);
-            if (match && match.script) {
-                listenedScript = match.script;
-                listenedScript.addEventListener('load', onScriptLoad);
-                listenedScript.addEventListener('error', onScriptError);
-            }
-        };
-
-        const checkReady = fromTimer => {
-            if (finished) {
-                return;
-            }
-            if (!dataHolder.isConnected && (wasConnectedAtStart || fromTimer)) {
-                finished = true;
-                cleanup();
-                return;
-            }
-            const proxy = resolveStaplerProxy(proxyName, dataHolder);
-            if (proxy !== undefined) {
-                finished = true;
-                cleanup();
-                finishWithProxy(proxy);
-                return;
-            }
-            if (fromTimer) {
-                attempts += 1;
-            }
-            if (attempts >= MAX_WAIT_ATTEMPTS) {
-                finished = true;
-                cleanup();
-                dataHolder.dataset.acFailed = 'true';
-                console.warn(`[${name}] - ${logTag} - Timed out waiting for Stapler proxy [${proxyName}]`);
-                return;
-            }
-            attachScriptListeners();
-            if (timerId !== null) {
-                clearTimeout(timerId);
-            }
-            timerId = setTimeout(() => {
-                timerId = null;
-                checkReady(true);
-            }, RETRY_INTERVAL_MS);
-        };
-
-        const onScriptLoad = () => {
-            checkReady(false);
-        };
-
-        const onScriptError = () => {
-            if (finished) {
-                return;
-            }
-            finished = true;
-            cleanup();
-            dataHolder.dataset.acFailed = 'true';
-            console.warn(`[${name}] - ${logTag} - Failed to load Stapler proxy script for [${proxyName}]`);
-        };
-
-        attachScriptListeners();
-        timerId = setTimeout(() => {
-            timerId = null;
-            checkReady(true);
-        }, RETRY_INTERVAL_MS);
-    }
-
     function renderChoiceParameter(paramName, filterLength) {
         let parentDiv = jQuery3(`#${paramName}`);
         let parameterHtmlElement = parentDiv.find('DIV:not(.ac-ignore)');
@@ -1378,8 +1244,8 @@ var UnoChoice = UnoChoice || (jQuery3 => {
     instance.ReferencedParameter = ReferencedParameter;
     instance.FilterElement = FilterElement;
     instance.makeStaplerProxy2 = makeStaplerProxy2;
+    instance.findStaplerBindScript = findStaplerBindScript;
     instance.resolveStaplerProxy = resolveStaplerProxy;
-    instance.initReactiveParameter = initReactiveParameter;
     instance.loadingGuard = loadingGuard;
     instance.cascadeParameters = cascadeParameters;
     instance.renderChoiceParameter = renderChoiceParameter;
