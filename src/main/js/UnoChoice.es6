@@ -980,6 +980,94 @@ var UnoChoice = UnoChoice || (jQuery3 => {
         return proxy;
     }
 
+    /**
+     * Finds a &lt;script&gt; element whose {@code src} URL has an exact {@code var} query parameter
+     * matching {@code proxyName}, searching {@code scopeElement}'s enclosing form first and falling
+     * back to {@code document} if no matching script is found in the form.
+     *
+     * @param proxyName {string} Exact Stapler proxy variable name
+     * @param scopeElement {Element=} Optional DOM element used to locate the enclosing form
+     * @param requiredPathMarker {string=} Optional substring required in {@code parsed.pathname}
+     * @return {?{script: HTMLScriptElement, parsed: URL}} Match descriptor, or null if not found
+     */
+    function findStaplerBindScript(proxyName, scopeElement, requiredPathMarker) {
+        if (!proxyName) {
+            return null;
+        }
+        const findInRoot = root => {
+            const selector = requiredPathMarker
+                ? `script[src*="${requiredPathMarker}"]`
+                : 'script[src]';
+            const scripts = root.querySelectorAll(selector);
+            for (let i = 0; i < scripts.length; i++) {
+                const srcAttr = scripts[i].getAttribute('src');
+                if (!srcAttr) {
+                    continue;
+                }
+                try {
+                    const parsed = new URL(srcAttr, window.location.href);
+                    if (parsed.searchParams.get('var') !== proxyName) {
+                        continue;
+                    }
+                    if (requiredPathMarker && parsed.pathname.indexOf(requiredPathMarker) === -1) {
+                        continue;
+                    }
+                    return { script: scripts[i], parsed };
+                } catch (e) {
+                    console.warn('findStaplerBindScript - Failed to parse script URL', e);
+                }
+            }
+            return null;
+        };
+
+        const container = (scopeElement && scopeElement.closest && scopeElement.closest('form')) || document;
+        const match = findInRoot(container);
+        if (match || container === document) {
+            return match;
+        }
+        return findInRoot(document);
+    }
+
+    /**
+     * Resolves a Stapler proxy for the given global variable name without relying on
+     * overriding {@code window.makeStaplerProxy}. Prefers an already-tracked proxy, then
+     * constructs a {@link makeStaplerProxy2} instance from the Stapler &lt;st:bind&gt;
+     * script tag in the DOM, and finally falls back to {@code window[proxyName]}.
+     *
+     * @param proxyName {string} Global proxy variable name
+     * @param scopeElement {Element=} Optional DOM element used to locate the enclosing form
+     * @return {object|null|undefined} Resolved proxy, null for /null bindings, or undefined if not yet available
+     */
+    function resolveStaplerProxy(proxyName, scopeElement) {
+        if (!proxyName) {
+            return undefined;
+        }
+        const existing = window[proxyName];
+        if (existing && existing.loadingGuard) {
+            return existing;
+        }
+        const marker = '/$stapler/bound/script';
+        const match = findStaplerBindScript(proxyName, scopeElement, marker);
+        if (match) {
+            const { parsed } = match;
+            const markerIdx = parsed.pathname.indexOf(marker);
+            const boundUrl = parsed.pathname.slice(markerIdx + marker.length);
+            if (boundUrl === '/null') {
+                return null;
+            }
+            const methodsParam = parsed.searchParams.get('methods') || '';
+            const methods = methodsParam.split(',').map(m => m.trim()).filter(Boolean);
+            const staplerCrumb =
+                (typeof crumb !== 'undefined' && crumb && crumb.value) ||
+                (document.head && document.head.dataset && document.head.dataset.crumbValue) ||
+                '';
+            const proxy = makeStaplerProxy2(boundUrl, staplerCrumb, methods);
+            window[proxyName] = proxy;
+            return proxy;
+        }
+        return existing === null ? undefined : existing;
+    }
+
     function renderChoiceParameter(paramName, filterLength) {
         let parentDiv = jQuery3(`#${paramName}`);
         let parameterHtmlElement = parentDiv.find('DIV:not(.ac-ignore)');
@@ -1156,6 +1244,8 @@ var UnoChoice = UnoChoice || (jQuery3 => {
     instance.ReferencedParameter = ReferencedParameter;
     instance.FilterElement = FilterElement;
     instance.makeStaplerProxy2 = makeStaplerProxy2;
+    instance.findStaplerBindScript = findStaplerBindScript;
+    instance.resolveStaplerProxy = resolveStaplerProxy;
     instance.loadingGuard = loadingGuard;
     instance.cascadeParameters = cascadeParameters;
     instance.renderChoiceParameter = renderChoiceParameter;
