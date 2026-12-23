@@ -5,8 +5,9 @@
 - Add an option to list the selected values next to check boxes #1044 (thanks @rahulsjha)
 - Add `required` option to Active Choices Parameter and Active Choices Reactive Parameter (server-side) #1014 (thanks @shaharr-ma)
 - Avoid trailing commas in reactive reference values #1016 (thanks @lusunnv)
-- Bump @babel/core from 7.29.7 to 7.29.17
-- Bump @babel/preset-env from 7.29.7 to 7.29.17
+- Bump @babel/cli from 7.29.7 to 7.29.20
+- Bump @babel/core from 7.29.7 to 7.29.21
+- Bump @babel/preset-env from 7.29.7 to 7.29.20
 - Bump @babel/preset-flow from 7.29.7 to 7.29.17
 - Bump @babel/preset-typescript from 7.29.7 to 7.29.17
 - Bump brace-expansion from 1.1.11 to 1.1.21
@@ -16,11 +17,12 @@
 - Bump fast-uri from 3.1.8 to 3.1.9
 - Bump io.github.bonigarcia:webdrivermanager from 6.4.0 to 6.4.1
 - Bump jquery from 4.0.0 to 4.1.0
-- Bump jsdom from 30.1.1 to 31.2.0
+- Bump jsdom from 30.1.1 to 31.3.0
 - Bump org.jenkins-ci.plugins:plugin from 6.2236.v12dd4c483242 to 6.2250.va_d01d559a_209
-- Bump org.seleniumhq.selenium:selenium-java from 4.50.0 to 4.54.0
+- Bump org.seleniumhq.selenium:selenium-java from 4.50.0 to 4.55.0
 - Bump picomatch from 2.3.1 to 2.3.2
 - Bump prettier from 3.9.9 to 3.10.2
+- Bump release-drafter/release-drafter from 7 to 8
 - Bump terser from 5.51.2 to 5.51.4
 - Bump webpack from 5.111.1 to 5.113.0
 - Bump webpack-cli from 7.2.3 to 7.3.3
