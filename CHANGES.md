@@ -24,6 +24,7 @@
 - Bump prettier from 3.9.9 to 3.10.2
 - Bump release-drafter/release-drafter from 7 to 8
 - Bump terser from 5.51.2 to 5.51.4
+- Bump typescript from 6.0.3 to 7.1.2
 - Bump webpack from 5.111.1 to 5.113.0
 - Bump webpack-cli from 7.2.3 to 7.3.3
 - Fail gracefully when additional Groovy library is compiled with incompatible Groovy version #989 (thanks @Prantov)

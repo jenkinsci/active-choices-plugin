@@ -7,7 +7,7 @@
     ],
     "compilerOptions": {
         "module": "CommonJS",
-        "target": "es5",
+        "target": "ES2015",
         "ignoreDeprecations": "6.0",
         "rootDir": "src/main/js",
         "types": [
