@@ -29,8 +29,8 @@
         "jquery": "^4.1.0",
         "jsdom": "^31.3.0",
         "prettier": "^3.10.2",
-        "ts-loader": "^9.6.2",
-        "typescript": "^6.0.3",
+        "ts-loader": "^10.0.0",
+        "typescript": "^7.1.2",
         "webpack": "^5.113.0",
         "webpack-cli": "^7.3.3"
     },

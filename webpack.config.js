@@ -17,8 +17,43 @@ module.exports = (env, argv) => ({
     devtool: argv.mode === "production" ? "source-map" : "eval-source-map",
     module: {
         rules: [
-            {use: "ts-loader", test: /\.ts$/},
-            {use: "babel-loader", test: /\.es6$/},
+            {
+                test: /\.ts$/,
+                exclude: /node_modules/,
+                use: [
+                    {
+                        loader: "babel-loader",
+                        options: {
+                            presets: [
+                                ["@babel/preset-env", {
+                                    targets: {
+                                        ie: "11"
+                                    }
+                                }]
+                            ]
+                        }
+                    },
+                    "ts-loader"
+                ]
+            },
+            {
+                test: /\.es6$/,
+                exclude: /node_modules/,
+                use: [
+                    {
+                        loader: "babel-loader",
+                        options: {
+                            presets: [
+                                ["@babel/preset-env", {
+                                    targets: {
+                                        ie: "11"
+                                    }
+                                }]
+                            ]
+                        }
+                    }
+                ]
+            },
         ],
     },
     externals: {
