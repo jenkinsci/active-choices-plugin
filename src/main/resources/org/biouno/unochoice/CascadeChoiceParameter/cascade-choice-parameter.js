@@ -1,25 +1,30 @@
-if (window.makeStaplerProxy) {
-    window.__old__makeStaplerProxy = window.makeStaplerProxy;
-    window.makeStaplerProxy = UnoChoice.makeStaplerProxy2;
-}
+// @include org.biouno.unochoice.common.reactive-parameter
+(function () {
+    const descriptor = {
+        selector: ".cascade-choice-parameter-data-holder",
+        behaviourId: "uno-choice-cascade-choice-parameter",
+        logTag: "cascade-choice-parameters.js#querySelectorAll#forEach",
+        render: (holder, referencedParametersList, proxy) => {
+            const { name, paramName, randomName } = holder.dataset;
+            const filterable = holder.dataset.filterable === "true";
+            const filterLength = parseInt(holder.dataset.filterLength, 10);
 
-window.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll(".cascade-choice-parameter-data-holder").forEach((dataHolder) => {
-        const { name, paramName, randomName, proxyName } = dataHolder.dataset;
-        const referencedParameters = dataHolder.dataset.referencedParameters;
-        if (referencedParameters === undefined || referencedParameters === null || referencedParameters.length === 0) {
-            console.log(`[${name}] - cascade-choice-parameters.js#querySelectorAll#forEach - No parameters referenced!`);
-            return;
-        }
-        const referencedParametersList = dataHolder.dataset.referencedParameters.split(",").map((val) => val.trim());
-        const filterable = dataHolder.dataset.filterable === "true";
-        const filterLength = parseInt(dataHolder.dataset.filterLength);
+            window.UnoChoice.renderCascadeChoiceParameter(
+                `#${paramName}`,
+                filterable,
+                name,
+                randomName,
+                filterLength,
+                paramName,
+                referencedParametersList,
+                proxy
+            );
+        },
+    };
 
-        UnoChoice.renderCascadeChoiceParameter(`#${paramName}`, filterable, name, randomName, filterLength, paramName, referencedParametersList, window[proxyName]);
-    });
-
-    if (window.makeStaplerProxy && window.__old__makeStaplerProxy) {
-        window.makeStaplerProxy = window.__old__makeStaplerProxy;
-        delete window["__old__makeStaplerProxy"];
+    if (window.UnoChoiceReactive && typeof window.UnoChoiceReactive.register === "function") {
+        window.UnoChoiceReactive.register(descriptor);
+    } else {
+        (window.__unoChoiceReactiveQueue = window.__unoChoiceReactiveQueue || []).push(descriptor);
     }
-});
+})();

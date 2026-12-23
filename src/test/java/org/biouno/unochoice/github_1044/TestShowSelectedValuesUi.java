@@ -78,7 +78,7 @@ class TestShowSelectedValuesUi extends BaseUiTest {
     @Test
     void boxFollowsClicksAndFilter() throws Exception {
         FreeStyleProject project = createJob();
-        driver.get(j.getURL() + "job/" + project.getName() + "/build");
+        driver.get(j.getURL() + "job/" + project.getName() + "/build?delay=0sec");
         waitLoadingMessage();
         waitForCheckboxes("items", 60);
 
@@ -105,8 +105,8 @@ class TestShowSelectedValuesUi extends BaseUiTest {
         wait.until(d -> shown().equals(List.of("item-03", "item-42", "item-47")));
 
         driver.findElement(By.cssSelector("form[name='parameters'] button.jenkins-button--primary")).click();
-        j.waitUntilNoActivity();
-        FreeStyleBuild build = project.getBuildByNumber(1);
+        FreeStyleBuild build = wait.until(d -> project.getBuildByNumber(1));
+        j.waitForCompletion(build);
         String value = (String) build.getAction(ParametersAction.class).getParameter("items").getValue();
         assertEquals("item-03,item-42,item-47", value);
     }
