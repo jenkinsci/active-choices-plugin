@@ -1,6 +1,6 @@
 # Active Choices plug-in changelog
 
-## Version 2.8.12 (????/??/??)
+## Version 2.8.12 (2026/12/24)
 
 - Add an option to list the selected values next to check boxes #1044 (thanks @rahulsjha)
 - Add `required` option to Active Choices Parameter and Active Choices Reactive Parameter (server-side) #1014 (thanks @shaharr-ma)
