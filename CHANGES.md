@@ -1,5 +1,7 @@
 # Active Choices plug-in changelog
 
+## Version 2.8.13 (????/??/??)
+
 ## Version 2.8.12 (2026/12/24)
 
 - Add an option to list the selected values next to check boxes #1044 (thanks @rahulsjha)
